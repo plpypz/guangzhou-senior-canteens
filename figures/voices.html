@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>饭堂门前，听见不同的声音</title>
+<style>
+  :root{
+    --paper:#F7F0DE; --cream:#FFFAF0; --ink:#38463C; --ink-soft:#55645A; --muted:#6B6A58;
+    --line:#C9BB9E; --line-soft:#DDD3B8;
+    --green:#507d60; --red:#b3755d; --olive:#99915f;
+    --serif:'Songti SC','Noto Serif CJK SC','SimSun',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--paper);color:var(--ink);font-family:var(--sans);overflow:hidden;
+    background-image:radial-gradient(rgba(138,121,82,.07) .8px,transparent .8px);background-size:7px 9px;
+  }
+  #app{position:relative;height:100%;display:flex;flex-direction:column}
+
+  .top{padding:14px 26px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex:none}
+  .title .k{font-size:10px;letter-spacing:.26em;color:#A65F41}
+  .title h1{font-family:var(--serif);font-size:21px;font-weight:600;margin-top:4px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tabs button{
+    font:inherit;font-size:12px;padding:6px 13px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:var(--cream);color:var(--ink-soft);
+    transition:background .2s,border-color .2s,color .2s;
+  }
+  .tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#FBF7E9}
+
+  /* ── 饭堂门面 ── */
+  .shop{position:relative;flex:none;margin:14px 26px 0;height:162px;
+    background:linear-gradient(#ECE1C4,#E7D7B1);border:1px solid #CFBF98;
+    border-radius:10px 10px 0 0;box-shadow:0 4px 0 #C9BEA6;isolation:isolate}
+
+  .shop .roof{position:absolute;left:-8px;right:-8px;top:-6px;height:22px;border-radius:7px;
+    background:repeating-linear-gradient(90deg,#6D8A68 0 9px,#75936E 10px 20px);
+    border:1px solid #426D54;box-shadow:0 4px 0 #3F664A}
+
+  .shop .sign{position:absolute;left:50%;top:20px;transform:translateX(-50%);
+    background:#FFF8DF;border:2px double #B59D6B;border-radius:4px;padding:8px 34px 9px;
+    font-family:var(--serif);font-size:23px;font-weight:600;letter-spacing:.34em;white-space:nowrap;
+    box-shadow:0 2px 7px rgba(118,94,50,.16);z-index:3}
+  .shop .sign small{display:block;font-size:9px;font-weight:400;letter-spacing:.22em;
+    text-align:center;color:#969070;margin-top:3px}
+
+  .shop .awning{position:absolute;left:-8px;right:-8px;top:86px;height:20px;
+    background:repeating-linear-gradient(90deg,#F7EFD6 0 26px,#769879 26px 52px);
+    border-top:1px solid #BAC49D;border-bottom:1px solid #BAC49D;
+    box-shadow:0 4px 6px rgba(139,115,64,.16);z-index:2}
+  .shop .awning:after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:8px;border-radius:0 0 5px 5px;
+    background:repeating-linear-gradient(90deg,#EEE6CA 0 26px,#62866B 26px 52px)}
+
+  .shop .front{position:absolute;left:12px;right:12px;top:112px;bottom:12px;
+    display:grid;grid-template-columns:2fr 1.1fr 2fr;gap:10px}
+  .shop .win,.shop .door{border:3px solid #9C8D6F;position:relative;overflow:hidden}
+  .shop .win{background:linear-gradient(135deg,#D8E0D0,#C4D5C6)}
+  .shop .win:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:#9C8D6F}
+  .shop .win:after{content:"";position:absolute;left:0;right:0;bottom:8px;border-top:2px solid #9C8D6F}
+  .shop .door{background:linear-gradient(135deg,#CBD8CB,#B8CCBA)}
+  .shop .door:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:#9C8D6F}
+  .shop .ctr{position:absolute;left:6px;right:6px;bottom:1px;height:9px;display:flex;justify-content:space-evenly;align-items:center}
+  .shop .ctr i{width:14px;height:5px;border-radius:50%;background:#EFEADA;border:1px solid #C5CBB4}
+  .shop .door:after{content:"";position:absolute;left:50%;bottom:10px;width:2px;height:8px;
+    background:#8B7D62;box-shadow:4px 0 0 #8B7D62}
+
+  .floor{position:relative;flex:1;margin:0 26px 18px;border:1px solid var(--line);border-top:0;border-radius:0 0 4px 4px;
+    background:linear-gradient(180deg,#FBF6E8,#F6EEDB);overflow:hidden}
+  /* 地面：用内联 SVG 画透视格，给“前后”一个参照 */
+  .ground{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .ground line{stroke:rgba(120,104,72,.20);stroke-width:1;vector-effect:non-scaling-stroke}
+  .ground line.far{stroke:rgba(120,104,72,.10)}
+
+  .cols{position:absolute;left:0;right:0;top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;pointer-events:none;z-index:5}
+  .col-h{font-size:11.5px;color:var(--muted);letter-spacing:.08em}
+  .col-h b{display:block;font-family:var(--serif);font-size:15px;color:var(--ink);letter-spacing:.1em;margin-bottom:0}
+  .col-h .n{display:block;line-height:1.15;white-space:nowrap}
+  .col-h .n b{display:inline;font-family:Georgia,'Times New Roman',serif;font-size:27px;font-weight:400}
+  .col-h .n small{font-size:11px;color:var(--muted);font-family:var(--sans);margin-left:3px}
+  .col-h .n b.pop{animation:numpop .5s cubic-bezier(.2,.7,.3,1)}
+  @keyframes numpop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .p{position:absolute;left:0;top:0;width:30px;height:46px;will-change:transform;
+     transform:translate3d(var(--x,0),var(--y,0),0) scale(var(--s,1));
+     transition:transform 1.05s cubic-bezier(.22,.8,.26,1),opacity .45s ease;
+     opacity:0;cursor:pointer;z-index:2}
+  .p:not(.on){pointer-events:none}
+  .p.on{opacity:1}
+  .p .fig{width:30px;height:48px;position:relative;transform-origin:50% 92%;transition:transform .2s}
+  .p:hover .fig{transform:translateY(-3px)}
+
+  /* 头 / 身 / 两条腿 / 两条胳膊 */
+  .p .h{position:absolute;left:9.5px;top:0;width:11px;height:11px;border-radius:50%;background:var(--c)}
+  .p .b{position:absolute;left:8.5px;top:12px;width:13px;height:22px;border-radius:6px 6px 4px 4px;background:var(--c);opacity:.95;transform-origin:50% 0}
+  .p .lg{position:absolute;top:33px;width:4.5px;height:14px;border-radius:2px;background:var(--c);transform-origin:50% 0;z-index:2;box-shadow:0 0 0 .6px rgba(255,250,240,.55)}
+  .p .lg.l1{left:12px}
+  .p .lg.l2{left:15.5px}
+  .p .ar{position:absolute;top:15px;width:4.5px;height:17px;border-radius:2px;background:var(--c);opacity:1;transform-origin:50% 0;z-index:2;box-shadow:0 0 0 .6px rgba(255,250,240,.55)}
+  .p .ar.a1{left:4.5px}
+  .p .ar.a2{left:21.5px}
+
+
+
+  /* ── 装饰：帽子 / 眼镜 / 衣领 ── */
+  .p .hat{display:none;position:absolute;left:8px;top:-3px;width:15px;height:7px;border-radius:8px 8px 2px 2px;
+    background:#6f5b46;z-index:3}
+  .p .hat::after{content:"";position:absolute;left:-3px;bottom:0;width:21px;height:2px;border-radius:2px;background:#6f5b46}
+  .p.hat-on .hat{display:block}
+  .p.hat-on .hair{display:none}
+
+  .p .gl{display:none;position:absolute;left:10px;top:5px;width:11px;height:4px;z-index:3}
+  .p .gl::before,.p .gl::after{content:"";position:absolute;top:0;width:4.5px;height:4px;border-radius:50%;
+    border:1.2px solid #4b4436;background:rgba(255,255,255,.25)}
+  .p .gl::before{left:0}
+  .p .gl::after{right:0}
+  .p.gl-on .gl{display:block}
+
+  .p .collar{display:none;position:absolute;left:8.5px;top:12px;width:13px;height:5px;border-radius:4px 4px 2px 2px;
+    background:rgba(255,255,255,.35);z-index:2}
+  .p.coat-on .collar{display:block}
+
+  /* ── 电动轮椅 ── */
+  .p .wc{display:none;position:absolute;width:10px;height:10px;border-radius:50%;
+    border:2.2px solid #6f5b46;background:rgba(255,250,240,.75);z-index:1}
+  .p .wc.w1{left:1px;bottom:0}
+  .p .wc.w2{left:17px;bottom:0}
+  .p .seat{display:none;position:absolute;left:3px;bottom:9px;width:24px;height:2.6px;border-radius:2px;background:#6f5b46}
+  .p .back{display:none;position:absolute;left:23px;bottom:9px;width:2.6px;height:16px;border-radius:2px;background:#6f5b46}
+  .p .foot{display:none;position:absolute;left:2px;bottom:6px;width:11px;height:2.4px;border-radius:2px;background:#6f5b46}
+  .p.chair .wc,.p.chair .seat,.p.chair .back,.p.chair .foot{display:block}
+  .p.chair .lg{display:none}
+  .p.chair .b{top:16px;height:15px;width:14px;left:8px}
+  .p.chair .h{top:4px}
+  .p.chair .hair{top:4px}
+  .p.chair .hat{top:1px}
+  .p.chair .collar{top:16px}
+  .p.chair .ar{top:18px;height:12px}
+  .p.chair.run .fig{animation:none}
+  .p.chair.run .wc{animation:spin 1.1s linear infinite}
+  .p.chair .cane{display:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* 拐杖 */
+  .p .cane{display:none;position:absolute;left:4px;top:20px;width:2px;height:28px;border-radius:1px;
+    background:#8a6f4d;transform-origin:50% 0;transform:rotate(-5deg)}
+  .p.cane-on .cane{display:block}
+
+  /* 白发：头顶一小撮 */
+  .p .hair{display:none;position:absolute;left:10px;top:0;width:11px;height:4.5px;border-radius:7px 7px 2px 2px;background:#DCD4BE;z-index:2}
+  .p.elder .hair{display:block}
+
+  /* 驼背：身子前倾、头压低 */
+  .p.elder .b{height:19px;top:13px;transform:rotate(6deg);border-radius:8px 5px 4px 4px}
+  .p.elder .h{left:11.5px;top:4px}
+  .p.elder .lg{top:31px}
+
+  /* 跑动：腿和胳膊交替摆 */
+  .p.run .lg.l1{animation:legA .76s cubic-bezier(.37,0,.63,1) infinite}
+  .p.run .lg.l2{animation:legB .76s cubic-bezier(.37,0,.63,1) infinite}
+  .p.run .ar.a1{animation:armB .76s cubic-bezier(.37,0,.63,1) infinite -0.08s}
+  .p.run .ar.a2{animation:armA .76s cubic-bezier(.37,0,.63,1) infinite -0.08s}
+  .p.run .cane{animation:caneSwing .76s cubic-bezier(.37,0,.63,1) infinite}
+  .p.elder.run .lg.l1{animation-duration:.95s}
+  .p.elder.run .lg.l2{animation-duration:.95s}
+
+  @keyframes legA{0%,100%{transform:rotate(17deg)}50%{transform:rotate(-15deg)}}
+  @keyframes legB{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(17deg)}}
+  @keyframes armA{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(13deg)}}
+  @keyframes armB{0%,100%{transform:rotate(13deg)}50%{transform:rotate(-15deg)}}
+  @keyframes caneSwing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(-1deg)}}
+  .p::after{content:"";position:absolute;left:3px;bottom:-3px;width:24px;height:6px;border-radius:50%;background:rgba(90,74,44,.14);filter:blur(1px)}
+  .p.run .fig{animation:bob .38s cubic-bezier(.37,0,.63,1) infinite;will-change:transform}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(0deg)}
+    25%{transform:translateY(-1.7px) rotate(.8deg)}
+    75%{transform:translateY(-1.7px) rotate(-.8deg)}}
+  .p.hide{opacity:0!important}
+
+  .hintbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;
+    font-size:11.5px;color:var(--muted);letter-spacing:.08em;white-space:nowrap;
+    background:rgba(255,250,240,.9);border:1px solid var(--line-soft);border-radius:999px;padding:5px 14px;
+    pointer-events:none;transition:opacity .35s}
+
+  .tip{position:absolute;left:0;top:0;z-index:30;width:248px;padding:12px 14px;pointer-events:none;
+    background:var(--cream);border:1px solid var(--line);border-radius:5px;
+    box-shadow:3px 5px 0 rgba(138,121,82,.14);opacity:0;transform:translateY(6px);
+    transition:opacity .18s,transform .18s}
+  .tip.on{opacity:1;transform:none}
+  .tip .who{font-family:var(--serif);font-size:14px}
+  .tip .meta{font-size:10.5px;color:var(--muted);margin:2px 0 8px}
+  .tip q{font-family:var(--serif);font-size:13px;line-height:1.85;color:var(--ink-soft);quotes:"「" "」"}
+  .tip .src{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line-soft);font-size:10px;color:#8F8A72}
+
+  @media (max-width:760px){
+    .top{padding:10px 14px 6px;flex-wrap:wrap}
+    .title h1{font-size:17px}
+    .shop,.floor{margin-inline:12px}
+    .tip{width:205px}
+    .p{width:24px;height:38px}
+    .p .h{left:7px;width:10px;height:10px}
+    .p .b{left:4px;top:10px;width:16px;height:19px}
+    .p .l{left:6px;top:28px;width:3px;height:9px;box-shadow:8px 0 0 var(--c)}
+  }
+  .no-anim .p{transition:none!important}
+  .no-anim .col-h .n b{animation:none!important;opacity:1!important}
+  .no-anim .tip,.no-anim .hintbar{transition:none!important}
+  @media (prefers-reduced-motion:reduce){
+    .p{transition-duration:.01s}
+    .p.run .fig{animation:none}
+  }
+
+  /* ===== SVG 小人 ===== */
+  .p .fig svg{display:block;width:100%;height:100%;overflow:visible;--c:inherit}
+  .p .fig svg *{vector-effect:non-scaling-stroke}
+  .p .hd{fill:var(--c);stroke:none}
+  .p .bd{stroke:var(--c);stroke-width:7.5;stroke-linecap:round}
+  .p .armL,.p .armR{stroke:var(--c);stroke-width:3.4;stroke-linecap:round;
+    transform-box:view-box;transform-origin:16px 16px}
+  .p .legL,.p .legR{stroke:var(--c);stroke-width:4;stroke-linecap:round;
+    transform-box:view-box;transform-origin:16px 29px}
+  .p .caneS{display:none;stroke:#8a6f4d;stroke-width:1.9;stroke-linecap:round;transform-box:view-box;transform-origin:10px 25px}
+  .p.cane-on .caneS{display:inline}
+  .p .hatG{display:none;fill:#6f5b46}
+  .p.hat-beret .hatG.hat-beret{display:inline;fill:#7a6448}
+  .p.hat-beanie .hatG.hat-beanie{display:inline;fill:#5d6b5a}
+  .p.hat-cap .hatG.hat-cap{display:inline;fill:#8a5f4a}
+  .p[class*="hat-"] .hairS{display:none}
+  .p .hairS{display:none;fill:#D9D1BB}
+  .p.elder .hairS{display:inline}
+  .p .scarfS{display:none;stroke:rgba(255,255,255,.55);stroke-width:4;stroke-linecap:round}
+  .p.coat-on .scarfS{display:inline}
+
+  /* 轮椅 */
+  .p .chairS{display:none;fill:none;stroke:#6f5b46;stroke-width:2.4;stroke-linecap:round}
+  .p .chairS .wh{stroke-width:2}
+  .p.chair .chairS{display:inline}
+  .p.chair .legL,.p.chair .legR{display:none}
+  .p.chair .fig svg .seatedLeg{display:inline}
+  .p .seatedLeg{display:none;stroke:var(--c);stroke-width:3.6;stroke-linecap:round;fill:none}
+
+  /* 摆臂摆腿（复刻原有节奏） */
+  .p.run .legL{animation:legA .76s cubic-bezier(.37,0,.63,1) infinite}
+  .p.run .legR{animation:legB .76s cubic-bezier(.37,0,.63,1) infinite}
+  .p.run .armL{animation:armB .76s cubic-bezier(.37,0,.63,1) infinite -.08s}
+  .p.run .armR{animation:armA .76s cubic-bezier(.37,0,.63,1) infinite -.08s}
+  .p.run .caneS{animation:caneSwing .76s cubic-bezier(.37,0,.63,1) infinite}
+  .p.elder.run .legL,.p.elder.run .legR{animation-duration:.95s}
+  .p.elder.run .armL,.p.elder.run .armR{animation-duration:.95s}
+  .p.chair.run .fig{animation:none}
+
+  /* ── 接人的大巴（SVG） ── */
+  .bus{position:absolute;left:0;top:0;width:200px;height:80px;z-index:4;opacity:0;pointer-events:none;
+    will-change:transform}
+  .bus.on{opacity:1}
+  .bus svg{display:block;width:100%;height:100%;overflow:visible}
+  .bus .pax{opacity:0;transition:opacity .28s ease}
+  .bus.loaded .pax{opacity:1}
+  .bus.loaded .pax:nth-child(2){transition-delay:.08s}
+  .bus.loaded .pax:nth-child(3){transition-delay:.16s}
+  .bus.loaded .pax:nth-child(4){transition-delay:.24s}
+
+
+  /* ── 尾气 ── */
+  .smoke{position:absolute;z-index:3;width:16px;height:16px;border-radius:50%;pointer-events:none;
+    background:rgba(186,178,158,.85);animation:puff 1.15s ease-out forwards}
+  @keyframes puff{
+    0%{opacity:0;transform:scale(.35)}
+    18%{opacity:.85}
+    100%{opacity:0;transform:translate(-38px,-30px) scale(2.1)}
+  }
+  body.embed .title{display:none}
+  body.embed .top{padding-top:10px;justify-content:flex-end}
+  body.embed .shop{margin-top:0}
+
+
+  /* 舞台上的城市水印：一眼看出现在在哪座城市 */
+  .citymark{position:absolute;left:50%;top:40%;transform:translateX(-50%);z-index:1;
+    font-family:"Songti SC","Noto Serif SC",serif;font-size:52px;letter-spacing:.26em;
+    color:#38463C;opacity:.085;pointer-events:none;white-space:nowrap;
+    transition:opacity .25s,transform .35s}
+  .citymark.out{opacity:0;transform:translateX(-50%) translateY(-6px)}
+
+  /* ── 正面朝前的小人（全员场景） ── */
+  .p.front .fig{width:36px;height:48.6px;margin-left:-3px}
+
+  /* 名字 */
+  .nm.dim{opacity:.08 !important}
+  .nm{position:absolute;z-index:3;transform:translateX(-50%);pointer-events:none;
+    font-family:"Songti SC","Noto Serif SC",serif;font-size:10.5px;line-height:1;
+    color:#5b5a4e;letter-spacing:.02em;white-space:nowrap;opacity:0;transition:opacity .3s}
+  .p.front ~ .nm{opacity:1}
+
+  /* 筛选：被选中的城市凸出，其余淡出 */
+  .p.dim{opacity:.16}
+  .p.hl{z-index:5}
+  .tabs button.active{background:#38463C;color:#F7F0DE}
+  .allmode .nm{font-size:8.5px;letter-spacing:0}
+  .hintbar{display:none}
+  body.voices-pinned .hintbar{display:block;opacity:1}
+  @media(max-height:620px){
+    .shop{height:128px}
+    .shop .sign{top:17px;font-size:19px;padding:5px 23px}
+    .shop .awning{top:65px;height:17px}
+    .shop .front{top:89px;bottom:9px}
+    .floor{margin-bottom:10px}
+  }
+  @media(max-height:360px){
+    .shop{height:76px}
+    .shop .sign{top:14px;font-size:15px;padding:3px 16px}
+    .shop .awning{top:47px;height:12px}
+    .shop .front{top:61px;bottom:4px}
+    .allmode .nm{font-size:7px}
+  }
+  @media(prefers-reduced-motion:reduce){.col-h .n b.pop{animation:none}.nm{transition:none}}
+</style>
+<style>
+  #app .top{align-items:center;gap:8px 18px;padding-block:8px}
+  .voice-guide{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-left:auto;pointer-events:none;color:#38463c;font:13px/1.5 var(--sans)}
+  .voice-guide img{height:40px;width:35px;object-fit:contain}
+  .voice-guide span{background:var(--cream);border:1px solid var(--line);padding:4px 9px;border-radius:9px}
+  .voice-guide.resting{visibility:hidden}
+  @media(max-width:780px){
+    #app .top{display:grid;grid-template-columns:auto 1fr;padding:6px 12px;gap:6px}
+    .voice-guide{grid-column:2;grid-row:1;font-size:12px;gap:4px}
+    .voice-guide span{padding:3px 6px}
+    .voice-guide img{width:27px;height:32px}
+    #app .tabs{grid-column:1/-1;justify-content:center}
+    #app .tabs button{padding:5px 10px}
+    #app .title .k{letter-spacing:.06em}
+  }
+  @media(max-width:345px){#app .title{display:none}.voice-guide{grid-column:1/-1}}
+</style></head>
+<body>
+<div id="app">
+  <div class="top">
+    <div class="title">
+      <div class="k">第三章 · 听意见</div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <aside class="voice-guide" aria-label="饭芽提示"><span>选地区看评价，点小人读原话。</span><img src="../assets/fanya.png" alt="饭芽"></aside>
+  </div>
+
+  <div class="shop">
+    <div class="roof"></div>
+    <div class="sign">长者饭堂</div>
+    <div class="awning"></div>
+    <div class="front">
+      <div class="win"><span class="ctr"><i></i><i></i><i></i></span></div>
+      <div class="door"></div>
+      <div class="win"><span class="ctr"><i></i><i></i><i></i></span></div>
+    </div>
+  </div>
+
+  <div class="floor" id="floor">
+    <div class="citymark" id="citymark">广州</div>
+    <div class="bus" id="bus" aria-hidden="true">
+      <svg viewBox="0 0 200 80" fill="none">
+        <rect x="4" y="6" width="192" height="60" rx="10" fill="#7d8f76"/>
+        <rect x="12" y="10" width="176" height="6" rx="3" fill="#96a78c"/>
+        <rect x="4" y="52" width="192" height="6" rx="3" fill="#EDE6D2" opacity=".75"/>
+        <g fill="#FBF6E8">
+          <rect x="16" y="21" width="28" height="22" rx="3"/>
+          <rect x="50" y="21" width="28" height="22" rx="3"/>
+          <rect x="84" y="21" width="28" height="22" rx="3"/>
+          <rect x="118" y="21" width="28" height="22" rx="3"/>
+        </g>
+        <rect x="154" y="21" width="30" height="38" rx="3" fill="#C9D5C0"/>
+        <rect x="158" y="25" width="22" height="30" rx="2" fill="#EFE7D2" opacity=".85"/>
+        <rect x="4" y="62" width="192" height="4" rx="2" fill="#6a7a65"/>
+        <circle cx="44" cy="66" r="11" fill="#4b4a44"/>
+        <circle cx="44" cy="66" r="4.4" fill="#DDD5C0"/>
+        <circle cx="156" cy="66" r="11" fill="#4b4a44"/>
+        <circle cx="156" cy="66" r="4.4" fill="#DDD5C0"/>
+        <rect x="188" y="40" width="7" height="10" rx="3" fill="#EFC46A"/>
+        <g id="bus-sign">
+          <rect x="46" y="-2" width="108" height="14" rx="2.5" fill="#33402F"/>
+          <text id="bus-sign-text" x="100" y="7.6" text-anchor="middle"
+                font-size="9.5" letter-spacing=".6" fill="#F3EAD3"
+                font-family="'Noto Sans SC','PingFang SC',sans-serif">下一站 北京</text>
+        </g>
+        <g class="pax">
+          <circle cx="30" cy="30" r="4.2" fill="#5c6b57"/><rect x="23" y="34" width="14" height="9" rx="4" fill="#5c6b57"/>
+        </g>
+        <g class="pax">
+          <circle cx="64" cy="30" r="4.2" fill="#6b5b49"/><rect x="57" y="34" width="14" height="9" rx="4" fill="#6b5b49"/>
+        </g>
+        <g class="pax">
+          <circle cx="98" cy="30" r="4.2" fill="#7a5f52"/><rect x="91" y="34" width="14" height="9" rx="4" fill="#7a5f52"/>
+        </g>
+        <g class="pax">
+          <circle cx="132" cy="30" r="4.2" fill="#5f6a55"/><rect x="125" y="34" width="14" height="9" rx="4" fill="#5f6b57"/>
+        </g>
+      </svg>
+    </div>
+    <svg class="ground" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="50" y1="0" x2="-18" y2="100"/><line x1="50" y1="0" x2="4" y2="100"/>
+      <line x1="50" y1="0" x2="28" y2="100"/><line x1="50" y1="0" x2="50" y2="100"/>
+      <line x1="50" y1="0" x2="72" y2="100"/><line x1="50" y1="0" x2="96" y2="100"/>
+      <line x1="50" y1="0" x2="118" y2="100"/>
+      <line class="far" x1="0" y1="12" x2="100" y2="12"/>
+      <line class="far" x1="0" y1="21" x2="100" y2="21"/>
+      <line x1="0" y1="33" x2="100" y2="33"/>
+      <line x1="0" y1="49" x2="100" y2="49"/>
+      <line x1="0" y1="70" x2="100" y2="70"/>
+      <line x1="0" y1="97" x2="100" y2="97"/>
+    </svg>
+    <div class="cols">
+      <div class="col-h"><b>正面评价</b><span class="n"><b id="n-pos">0</b><small>条</small></span></div>
+      <div class="col-h"><b>负面评价</b><span class="n"><b id="n-neg">0</b><small>条</small></span></div>
+      <div class="col-h"><b>中性评价</b><span class="n"><b id="n-mid">0</b><small>条</small></span></div>
+    </div>
+<div class="tip" id="tip">
+  <div class="who" id="tip-who"></div>
+  <div class="meta" id="tip-meta"></div>
+  <q id="tip-q"></q>
+  <div class="src" id="tip-src"></div>
+</div>
+    <div class="hintbar" id="hint" role="status">向下滚动，让他们排一次队</div>
+  </div>
+</div>
+
+
+<script id="people" type="application/json">[{"n":"陈文斌","a":"80岁","c":"武汉市","p":"武汉市江岸区西马街道幸福食堂","q":"味道好，价格实惠。","s":"正面","g":"价格与补贴","r":"就餐老人","src":"S002"},{"n":"周文俊","a":"90岁","c":"武汉市","p":"武汉青宜居社区“好味到”食堂","q":"菜品软烂，有荤有素，这39元钱花得值！","s":"正面","g":"饭菜口味","r":"就餐老人","src":"S003"},{"n":"李宏扬","a":"未披露","c":"天津市","p":"天津市河北区鸿顺里街老人家食堂","q":"人员成本太高，老年人消费群体太小。在2023年左右，我们食堂根据市场价格往上上浮了10%左右，老年人就是不接受。","s":"负面","g":"价格与补贴","r":"运营者","src":"S004"},{"n":"章玲燕","a":"未披露","c":"天津市","p":"天津市河北区鸿顺里街老人家食堂","q":"跟自己做饭来比，还是比较贵。饺子20块钱一份，我们家做的饺子也就10块钱，后来我就自己在家做饭。","s":"负面","g":"价格与补贴","r":"曾使用退出者（二贤里社区居民）","src":"S004"},{"n":"展恒波","a":"未披露","c":"天津市","p":"天津市河西区越秀路老年食堂","q":"第一大困难是怎么把人吸引进来，当时从每天140多客次，直接掉到了每天只有60多客次。为什么不来？口味单调，菜品更换频率很差。","s":"负面","g":"饭菜口味","r":"运营者（中民聚康（天津）养老产业发展公司负责人）","src":"S004"},{"n":"陈先生","a":"未披露","c":"广州市","p":"广州荔湾区圣地新天地一楼长者饭堂","q":"有一天我偶然发现这里有一个长者饭堂，一开始以为只有老人才可以吃，没想到年轻人也可以，我就特意过来吃了。","s":"正面","g":"知晓与手续","r":"就餐者（公司职员，年轻人）","src":"S005"},{"n":"李剑锋","a":"未披露","c":"广州市","p":"广州市荔湾区","q":"在专做老人助餐服务时，的确有很多机构会承受运营的压力，因为毕竟长者餐的定价比较低，服务的人群特定……因为光靠输血，靠企业让利这个事很难坚持下去。","s":"负面","g":"运营持续","r":"官员（广州市荔湾区民政局老龄办负责人）","src":"S005"},{"n":"何滢","a":"未披露","c":"杭州市","p":"杭州市西湖区","q":"专业的人做专业的事，我们要引入第三方专业做餐饮的企业来运营老年食堂，他们会把以往市场化的一些经验植入老年食堂，老年食堂就可以可持续运营。","s":"正面","g":"运营持续","r":"官员（西湖区民政局养老服务和老龄工作科科长）","src":"S005"},{"n":"李伯","a":"80岁","c":"四会市","p":"四会市东城街道综合养老服务中心长者饭堂","q":"不用自己开火，每餐六块钱就能吃上三菜一汤的热乎饭，行动不便还能送上门！","s":"正面","g":"价格与补贴","r":"就餐老人","src":"S007"},{"n":"李伯","a":"76岁","c":"肇庆市","p":"肇庆高新区刷脸助餐点","q":"以前要带饭卡，现在刷脸就能吃饭，方便多了！","s":"正面","g":"知晓与手续","r":"就餐老人","src":"S007"},{"n":"林玉泉","a":"未披露","c":"肇庆市","p":"肇庆高新区大旺街道","q":"大学生的加入不仅提升了服务效率，更让智慧养老有了青春的温度。","s":"正面","g":"知晓与手续","r":"运营者（大旺街道综合养老服务中心负责人）","src":"S007"},{"n":"郑从钢","a":"未披露","c":"清远市","p":"佛冈县水头镇","q":"长者饭堂能办得稳、走得远，靠的不是政府单打独斗。","s":"正面","g":"运营持续","r":"官员（水头镇党委书记）","src":"S008"},{"n":"郭翠田","a":"75岁","c":"广州市","p":"从化区江埔街锦一村","q":"我70多岁了，但在村里还算“年轻”的。去给八十多岁的李阿婆送顿饭，就是搭把手的事。这不仅是帮她们，也是帮我们自己。","s":"正面","g":"送餐到家","r":"志愿者（银龄互助协会会员，低龄送高龄）","src":"S009"},{"n":"唐伟洲","a":"56岁","c":"广州市","p":"从化区仙溪村","q":"他们在开会的时候，我刚好开车去到那。我就说，你们要准备什么东西，这个很简单，鸡都出了，我们就出一点酱油。","s":"中性","g":"陪伴互助","r":"运营者（仙溪村饭堂负责人，“伟洲叔”，无工资）","src":"S010"},{"n":"唐明吉","a":"72岁","c":"广州市","p":"从化区仙溪村","q":"我们有核心人员，每一天的工作怎么进行，有什么大问题解决不了，大家来商量。","s":"正面","g":"陪伴互助","r":"志愿者（核心小组成员）","src":"S010"},{"n":"戚金秋","a":"78岁","c":"广州市","p":"从化区仙溪村","q":"有人擦破了皮，来我这里消毒包扎，我能做一点是一点。","s":"正面","g":"陪伴互助","r":"志愿者（原妇女主任，量血压、管片区药箱）","src":"S010"},{"n":"曾卓","a":"未披露","c":"广州市","p":"从化区仙溪村","q":"我们慢慢发现，从落地一个老人饭堂开始，生根进入村庄，它是养老工作一个非常重要的抓手。","s":"正面","g":"运营持续","r":"社工（深耕社会工作服务中心）","src":"S010"},{"n":"李涵","a":"未披露","c":"广州市","p":"全国多地","q":"补贴标准越高，依赖性越强。一开始基金会资金“完全兜底”，但项目周期一结束，部分助餐点就停餐了。","s":"负面","g":"运营持续","r":"专家（爱德基金会“爸妈食堂”项目专员）","src":"S010"},{"n":"谭秀妹","a":"未披露","c":"广州市","p":"从化区","q":"她说，资金稳定性是最大的困扰。村集体经济好的地方，一部分经济收入能够用于互助养老，资金来源相对稳定，但像仙溪村这样集体经济薄弱的农村，没有游客，也无产业，只能靠外来资金和村民捐赠。","s":"负面","g":"运营持续","r":"官员（从化区民政局副局长）","src":"S010"},{"n":"范秀云","a":"42岁","c":"彭州市","p":"四川彭州通济镇","q":"我不是专业的社工，我以前从商，所以逻辑跟别人不一样。不能坐等捐款，也不能完全指望政府补贴，得自己想办法让钱转起来。","s":"正面","g":"运营持续","r":"运营者（彭州市葡萄树社会工作服务中心）","src":"S010"},{"n":"杨钫","a":"52岁","c":"昭通市","p":"云南水富","q":"但后来经费缩减，补贴降到200元。2024年之后，大部分志愿者没有补贴了，他们虽然没散，但“活得不容易”。","s":"负面","g":"运营持续","r":"运营者（昭通市永青农村发展服务中心负责人）","src":"S010"},{"n":"王旦（化名）","a":"未披露","c":"广州市","p":"广州","q":"养老服务最高的就是人力成本……在养老机构内，每1名护理员可以照护4至5名长者，但居家上门服务每天最多服务一两个长者。","s":"负面","g":"运营持续","r":"运营者（颐康中心运营负责人）","src":"S011"},{"n":"梁如（化名）","a":"未披露","c":"广州市","p":"广州","q":"很多标是一年一招，最多三年一招，一次性投个几百万元很难短期赚回来，大家投资也越来越谨慎。","s":"负面","g":"运营持续","r":"运营者（颐康中心运营负责人）","src":"S011"},{"n":"巧姐","a":"未披露","c":"广州市","p":"广州番禺区市桥","q":"一菜一肉，家常便饭而已，自己省一点，就够老人家吃很多顿饭了。","s":"正面","g":"价格与补贴","r":"运营者（一元食堂创办人，个人贴钱运营）","src":"S012"},{"n":"苏姨","a":"82岁","c":"广州市","p":"广州番禺区市桥一元食堂","q":"阿巧做饭用心，还会问我们想吃什么菜。","s":"正面","g":"饭菜口味","r":"就餐老人","src":"S012"},{"n":"孙大爷","a":"72岁","c":"广州市","p":"广州番禺区市桥一元食堂","q":"就她一个人做饭，又不收钱，再把人喊多了，她怎么扛得住啊？","s":"中性","g":"运营持续","r":"就餐老人（从武汉来广州安家二十多年）","src":"S012"},{"n":"陈伯","a":"年过七旬","c":"广州市","p":"广州天河区车陂街社区饭堂","q":"这里食材新鲜，比自己做饭省事，在外就餐也更实惠。","s":"正面","g":"饭菜口味","r":"就餐老人","src":"S013"},{"n":"小苏","a":"未披露","c":"广州市","p":"广州天河区车陂街社区饭堂","q":"这里的菜有锅气，比外卖强多了。他和父母都是这里的常客，“父母每天来，我中午溜达过来一起吃。”","s":"正面","g":"饭菜口味","r":"就餐者（附近上班的年轻人）","src":"S013"},{"n":"刘先生","a":"未披露","c":"广州市","p":"广州白云区景泰街长者饭堂","q":"平时下班经常过来吃。对比外卖和小店，这里性价比高，更重要的是，食材新鲜，吃得健康。","s":"正面","g":"价格与补贴","r":"就餐者（景云路一家文旅公司上班族）","src":"S014"},{"n":"谢阿姨","a":"未披露","c":"广州市","p":"广州白云区景泰街长者饭堂","q":"我特别喜欢吃这里的无骨鱼，肉质嫩滑、没有鱼刺，每次都光盘。","s":"正面","g":"饭菜口味","r":"就餐老人（入住综合养老服务中心近两年）","src":"S014"},{"n":"旷水红","a":"未披露","c":"广州市","p":"广州白云区景泰街","q":"这里不只是长者食堂，更是全社区的便民饭堂。","s":"正面","g":"运营持续","r":"运营者（广州市综合养老服务中心院长）","src":"S014"},{"n":"林世甫","a":"64岁","c":"福州市","p":"福州闽侯安里社区长者食堂","q":"这里饭菜便宜、味道好，我们吃得放心，还能和邻里说说话，特别温暖！","s":"正面","g":"价格与补贴","r":"就餐老人（退休教师）","src":"S021"},{"n":"何毓冰","a":"未披露","c":"福州市","p":"福州闽侯安里社区","q":"老年人形成稳定刚需客流，这是食堂的基本盘。……但仅有老年客流，食堂的日间时段仍有大量闲置，运营压力依然存在。","s":"负面","g":"运营持续","r":"运营者（长者食堂现场负责人）","src":"S021"},{"n":"林爱铃","a":"未披露","c":"福州市","p":"福州闽侯安里社区","q":"长者食堂具备公益性质，一年四季为新就业群体免费提供白米粥，夏天免费提供绿豆汤。","s":"正面","g":"运营持续","r":"官员（安里社区党支部书记、居委会主任）","src":"S021"},{"n":"陈爷爷","a":"83岁","c":"南京市","p":"南京鼓楼宁海·拾光里","q":"我天天都来，这里饭菜软烂清淡，正合我们老年人的口味。","s":"正面","g":"饭菜口味","r":"就餐老人","src":"S022"},{"n":"位军","a":"未披露","c":"南京市","p":"南京鼓楼宁海·拾光里","q":"我们前厅加后厨总面积有四百三十多平方米，日常菜品保持在五六十种，遇上高峰时段，还会随时补菜。","s":"中性","g":"饭菜口味","r":"运营者（拾光里运营负责人）","src":"S022"},{"n":"黄静娴（受访转述）","a":"未披露","c":"广州市","p":"广州海珠区江南中街道","q":"老年人可以享受市级补贴，午餐和晚餐均为3元一次。对于“两类八种人群”，有额外的5元补贴，其中3元是区级补贴，另外2元是我们街道专有的慈善补贴。","s":"中性","g":"价格与补贴","r":"官员（江南中街街道办养老经办人）","src":"S023"},{"n":"白淑茹","a":"69岁","c":"汉中市","p":"陕西洋县上溢水村助餐点","q":"以前一个人在家，开火嫌麻烦，经常煮一锅饭吃一天，有时候菜炒多了，要吃好几天。现在村上管饭，不仅能吃饱吃好，还能和邻居拉家常。","s":"正面","g":"饭菜口味","r":"就餐老人","src":"S025"},{"n":"何永德","a":"未披露","c":"汉中市","p":"陕西洋县白何村助餐点","q":"这里的饭菜适合老年人，价格还便宜，省得自己在家做了。","s":"正面","g":"饭菜口味","r":"就餐老人","src":"S025"},{"n":"蔺石峰","a":"未披露","c":"三门峡市","p":"河南卢氏县祁寸湾村","q":"每人每餐只收1元钱。……县民政局为每人每餐补贴2元钱。另外，乡贤等捐一点，村集体也会拿出一部分资金支持。","s":"中性","g":"价格与补贴","r":"官员（祁寸湾村党支部书记）","src":"S024"},{"n":"燕春锁","a":"未披露","c":"三门峡市","p":"河南卢氏县祁寸湾村","q":"儿女都不在家，我一个人起火做饭划不来，之前做一顿饭要吃3天。现在吃的是热乎饭、新鲜菜，我午饭晚饭都在这里吃。","s":"正面","g":"价格与补贴","r":"就餐老人","src":"S024"},{"n":"侯留生","a":"未披露","c":"三门峡市","p":"河南卢氏县祁寸湾村","q":"周末广场上还能看豫剧呢，我们都能跟着唱。","s":"正面","g":"陪伴互助","r":"就餐老人","src":"S024"},{"n":"庞富强","a":"未披露","c":"西安市","p":"陕西蓝田里峪湾村","q":"我每月有3900元的工资，这是保底收入。通过给老人送餐，我收获了流量，在网上直播带货推销蓝田的农副产品，一个月还有几千元进账。这些收入基本可以“覆盖”送餐成本。","s":"中性","g":"运营持续","r":"运营者（村党支部书记，掌勺+送餐）","src":"S033"},{"n":"张芬","a":"未披露","c":"西安市","p":"陕西蓝田里峪湾村","q":"看着老人拿着碗靠在门口等，我就觉得这事有意义，这饭必须送下去。","s":"正面","g":"送餐到家","r":"志愿者（庞富强弟妹，帮厨送饭）","src":"S033"},{"n":"赵秀荣","a":"60来岁","c":"西安市","p":"陕西蓝田里峪湾村","q":"看着“强强娃”这样照顾村里的老人，我觉得以后老了也不怕了。现在，我60来岁，还能干动，就多出一份力。","s":"正面","g":"陪伴互助","r":"志愿者（帮厨主力）","src":"S033"},{"n":"马志鹏","a":"未披露","c":"北京市","p":"北京朝阳区香河园街道","q":"除了准时准点、保质保量地把热乎乎的饭菜送到老人手上外，留意一下老人的身体状况，多问一句需不需要帮扔垃圾、搬水桶啥的。","s":"正面","g":"送餐到家","r":"志愿者（饿了么骑手，为老送餐一年）","src":"S029"},{"n":"王贤","a":"未披露","c":"北京市","p":"北京朝阳区香河园街道","q":"我们建立了呼叫中心平台，通过这个平台，老年人只需拨打电话，平台便能迅速接收到订单，并即刻指派骑手前往驿站取餐，再送餐上门。","s":"正面","g":"送餐到家","r":"运营者（福寿苑养老照料中心驿站运营总监）","src":"S029"},{"n":"蒋老先生","a":"未披露","c":"北京市","p":"北京朝阳区柳芳北里社区","q":"多谢啊，你们送到门口，省了我很多麻烦。","s":"正面","g":"送餐到家","r":"就餐老人（送餐对象）","src":"S029"},{"n":"谢玉林","a":"79岁","c":"成都市","p":"成都新津信义饭堂","q":"这里的饭菜不仅味道好，也很软乎，刷个脸就能就餐，很方便。我天天都来这里吃饭，很喜欢。","s":"正面","g":"饭菜口味","r":"就餐老人","src":"S029"},{"n":"欧阳常昌","a":"未披露","c":"成都市","p":"江西萍乡丹江街道","q":"你说的有一定道理。不过菜品选择、荤素搭配并不是程式化的，也要根据季节变换调整。……在保证营养健康的前提下，菜品口味要适当本土化。","s":"中性","g":"饭菜口味","r":"运营者（萍乡长天松康丹江养老服务中心院长兼营养师）","src":"S029"},{"n":"陈大爷","a":"72岁","c":"北京市","p":"北京朝阳区朝来家园社区","q":"现在最担心的就是大冬天出去吃饭感冒了，雪天出门摔着！","s":"负面","g":"送餐到家","r":"就餐老人（盼送餐不可得）","src":"S030"},{"n":"梁立菊","a":"未披露","c":"北京市","p":"北京房山区","q":"天气一降温，老人不愿意跑了，送餐上门的就会大幅增加。","s":"中性","g":"送餐到家","r":"运营者（星城第二社区驿站负责人）","src":"S030"},{"n":"朱玉斌","a":"未披露","c":"北京市","p":"北京房山区燕山地区","q":"如果仅看养老助餐，肯定是不赚钱，我们是把其他服务的收入分摊过来，来弥补助餐的成本。","s":"中性","g":"运营持续","r":"运营者（北京今日东方家政服务公司副总经理）","src":"S030"},{"n":"方小山","a":"未披露","c":"北京市","p":"北京朝阳区","q":"只要配送能解决，老年餐肯定会有很大的市场需求。","s":"正面","g":"送餐到家","r":"运营者（福寿苑养老公司创始人）","src":"S030"},{"n":"刘东林","a":"未披露","c":"北京市","p":"北京东城区","q":"我去老人家里一看，人家是坐轮椅的，出门不太方便，也不会用手机，要是我不送，可能真找不到谁帮忙送了。","s":"正面","g":"送餐到家","r":"运营者（安化北里饺子馆老板，公益送餐6年）","src":"S031"},{"n":"王秀君","a":"未披露","c":"北京市","p":"北京西城区牛街街道","q":"之前我也请过小时工给我做饭，两个小时要花100块钱，实在是有点贵。","s":"中性","g":"价格与补贴","r":"就餐老人（送餐对象，腿脚不便）","src":"S031"},{"n":"周昊泽","a":"90后","c":"杭州市","p":"浙江建德三都镇大唐村","q":"一顿饭按照15元的餐标，有肉有蔬菜，荤素搭配，营养均衡。老人们花上5元就能吃饱。","s":"中性","g":"价格与补贴","r":"运营者（大唐村“送饭小周”）","src":"S032"},{"n":"盛源贵","a":"75岁","c":"杭州市","p":"浙江建德大唐村","q":"小周你来啦！自家养的土鸡蛋，你拿上一些，很好吃！","s":"正面","g":"陪伴互助","r":"就餐老人","src":"S032"},{"n":"裴凤岐","a":"82岁","c":"北京市","p":"北京延庆珍珠泉乡","q":"豆角红烧肉、鸡蛋西红柿配米饭、馒头、小米粥，一顿不到5块钱，还能送到家门口。","s":"正面","g":"价格与补贴","r":"就餐老人（送餐对象）","src":"S034"},{"n":"周水发","a":"72岁","c":"衢州市","p":"浙江江山金檀村共享食堂","q":"自家菜吃不完，拿来换饭吃，既方便又实惠。","s":"正面","g":"价格与补贴","r":"就餐老人（独居）","src":"S034"},{"n":"陆发开","a":"未披露","c":"清远市","p":"清远连樟村","q":"除了极端天气无法出门，无论风雨我们都会准时在12点之前送到老人手里。","s":"正面","g":"送餐到家","r":"志愿者（村党总支委员，村干部送餐几年）","src":"S019"},{"n":"未具名（银龄志愿队）","a":"平均68岁","c":"东莞市","p":"东莞常平朗贝村和美饭堂","q":"每日上午10时，饭堂便准时热闹起来。拖地擦桌、清洗食材、分装餐食……一众银龄志愿者各司其职，忙而有序。","s":"正面","g":"运营持续","r":"志愿者（依托常平老年大学组建）","src":"S018"},{"n":"邓惠华","a":"未披露","c":"广州市","p":"广州荔湾区南源街青年社区饭堂","q":"我们发现，一些老人对长者饭堂有想法——“我还没有困难到要吃长者饭堂的地步”“是不是要预约啊”，这是因为长者饭堂给人的刻板印象是，服务兜底困境人群为主、预约比较麻烦。","s":"负面","g":"知晓与手续","r":"运营者（桐乐公司工作人员）","src":"S028"},{"n":"廖俊","a":"未披露","c":"广州市","p":"广州海珠区南石头街","q":"一开始我们就考虑到，要增加客流量的覆盖面才可以支持饭堂可持续运营。","s":"中性","g":"运营持续","r":"运营者（为民饭堂负责人）","src":"S028"},{"n":"杨奇","a":"未披露","c":"广州市","p":"广州天河区悦景社区","q":"我们面向社会开放，分类定价，本市户籍老人按相应享受补贴后分别为9元、8元及6元，非本市户籍老人享受成本价12元。年轻人按16元（略低于市场价），要提前预订。","s":"中性","g":"价格与补贴","r":"官员（珠吉街悦景社区居委会主任）","src":"S028"},{"n":"葛芳芳","a":"未披露","c":"广州市","p":"广州增城区荔城街","q":"饭堂实行订餐制，在微信群提前订餐。……除去开支，目前饭堂略有盈余，盈余资金主要用于厨房设备升级等。","s":"正面","g":"运营持续","r":"运营者（增城区综合养老服务中心副主任）","src":"S028"},{"n":"李社工（受访转述）","a":"未披露","c":"广州市","p":"广州海珠区江南中街道","q":"食堂目前处于收支平衡的状态，有时会有亏损，但也有盈利的时候，每份餐食的成本大约为17块钱，售价为13块。","s":"中性","g":"运营持续","r":"运营者（江南中街颐康中心负责长者饭堂）","src":"S023"},{"n":"李志刚","a":"未披露","c":"北京市","p":"北京延庆珍珠泉乡","q":"乡里整合既有的老年食堂和集体闲置房屋，打造可容纳100人就餐的乡级“中央厨房”。","s":"正面","g":"运营持续","r":"官员（珍珠泉乡党委书记）","src":"S034"},{"n":"闫宜生","a":"未披露","c":"宝鸡市","p":"陕西眉县范家寨村","q":"村上的挂面厂、醋厂、花粉厂等集体产业收入稳定，食堂所用食材均由村集体企业直供，老人的饭菜有资金和质量保障。","s":"正面","g":"运营持续","r":"官员（范家寨村党支部书记）","src":"S033"},{"n":"姜春亮","a":"71岁","c":"衢州市","p":"浙江江山石门镇共享食堂","q":"去年下半年，食堂将周边10余亩闲置土地开辟为菜园，鼓励老人自种自采。除供应食堂外，剩余蔬菜由江山市供销社统一收购，收益用于补贴食堂运营。","s":"正面","g":"运营持续","r":"就餐老人（孤寡，“共富菜园”主要打理者）","src":"S034"}]</script>
+<script>
+
+(function(){
+  const PEOPLE = JSON.parse(document.getElementById('people').textContent);
+  const floor = document.getElementById('floor');
+  const tip = document.getElementById('tip');
+  const hint = document.getElementById('hint');
+
+  const STANCE = {'正面':'#507d60','负面':'#b3755d','中性':'#99915f'};
+  const CLS = {'正面':'pos','负面':'neg','中性':'mid'};
+
+  const ROUNDS = [
+    {label:'广州', pick: d => d.c === '广州市'},
+    {label:'北京', pick: d => d.c === '北京市'},
+    {label:'其他城市', pick: d => d.c !== '广州市' && d.c !== '北京市'},
+    {label:'全部', pick: () => true, all: true}
+  ];
+
+  const managed = window !== parent && window.name === 'article-voices';
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const lastRound = ROUNDS.length - 1;
+  let current = -1, busy = false, started = false, filter = null, viewFront = false;
+  let pinned = false, sizeChanged = false;
+
+  const SVG_STAND =
+    '<svg class="fig" viewBox="0 0 32 48" aria-hidden="true">' +
+      '<circle class="hd" cx="16" cy="8" r="5"/>' +
+      '<path class="hairS" d="M11 5.2a5.2 5.2 0 0 1 10 0z"/>' +
+      '<g class="hatG hat-beret"><ellipse cx="16" cy="5.4" rx="6.3" ry="3.3" transform="rotate(-7 16 5.4)"/><circle cx="16.4" cy="2.1" r="0.95"/></g>' +
+      '<g class="hatG hat-beanie"><path d="M10.6 7.6a5.4 5.4 0 0 1 10.8 0z"/><rect x="10.2" y="7.1" width="11.6" height="2.3" rx="1.15"/></g>' +
+      '<g class="hatG hat-cap"><path d="M10.3 8a5.7 5.7 0 0 1 11.4 0z"/><path d="M20.2 8.2c2.6-.3 4.6.3 5.6 1.8-2 .8-4.2.9-5.9.2z"/></g>' +
+      '<line class="bd" x1="16" y1="14" x2="16" y2="29"/>' +
+      '<line class="scarfS" x1="12.8" y1="14.4" x2="19.2" y2="14.4"/>' +
+      '<line class="armL" x1="14.2" y1="16.4" x2="10.2" y2="25"/>' +
+      '<line class="armR" x1="17.8" y1="16.4" x2="21.8" y2="25"/>' +
+      '<line class="legL" x1="14.6" y1="29" x2="13.2" y2="42"/>' +
+      '<line class="legR" x1="17.4" y1="29" x2="18.8" y2="42"/>' +
+      '<line class="caneS" x1="10.2" y1="25" x2="7.6" y2="43"/>' +
+    '</svg>';
+
+  const SVG_CHAIR =
+    '<svg class="fig" viewBox="0 0 32 48" aria-hidden="true">' +
+      '<circle class="hd" cx="16" cy="8" r="5"/>' +
+      '<path class="hairS" d="M11 5.2a5.2 5.2 0 0 1 10 0z"/>' +
+      '<g class="hatG hat-beret"><ellipse cx="16" cy="5.4" rx="6.3" ry="3.3" transform="rotate(-7 16 5.4)"/><circle cx="16.4" cy="2.1" r="0.95"/></g>' +
+      '<g class="hatG hat-beanie"><path d="M10.6 7.6a5.4 5.4 0 0 1 10.8 0z"/><rect x="10.2" y="7.1" width="11.6" height="2.3" rx="1.15"/></g>' +
+      '<g class="hatG hat-cap"><path d="M10.3 8a5.7 5.7 0 0 1 11.4 0z"/><path d="M20.2 8.2c2.6-.3 4.6.3 5.6 1.8-2 .8-4.2.9-5.9.2z"/></g>' +
+      '<line class="bd" x1="16" y1="14" x2="16" y2="28"/>' +
+      '<line class="scarfS" x1="12.8" y1="14.4" x2="19.2" y2="14.4"/>' +
+      '<line class="armL" x1="14.2" y1="17" x2="9.6" y2="24.4"/>' +
+      '<line class="armR" x1="17.8" y1="17" x2="22.4" y2="24.4"/>' +
+      '<path class="seatedLeg" d="M16 28 L10.5 30 L9.6 36"/>' +
+      '<g class="chairS">' +
+        '<path d="M21 12.5 L21 30"/>' +
+        '<path d="M7 30 L22 30"/>' +
+        '<path d="M4.4 34 L9.6 34"/>' +
+        '<circle class="wh" cx="9" cy="38.6" r="5.6"/>' +
+        '<circle class="wh" cx="23" cy="38.6" r="5.6"/>' +
+      '</g>' +
+    '</svg>';
+
+  /* 旧版正面人像：原样搬过来的生成函数 */
+  function humanSVG(p){const id=Number(p.record.slice(1)),positive=p.stance==='正面',negative=p.stance==='负面',volunteer=/志愿|社工/.test(p.role),old=/岁|旬|老人/.test(p.age+p.role),young=/年轻|90后/.test(p.age+p.role),hair=young?'#555549':old?'#ced2c3':'#758172';const palette=['#778e6a','#ba926f','#76988a','#9c9f73','#929e9d','#ba9d7b'];const shirt=palette[id%palette.length],face=['#eed7b8','#e8d0aa','#f0dfc0'][id%3],pose=id%3;let arm=negative?'M24 43l-7 12 14 2M48 43l8 12-15 2':positive?(pose===0?'M24 43l-9-7-4-10M48 43l9 11':'M24 43l-9 9M48 43l12-10 4-7'):'M24 43l-8 11M48 43l8 8-7-20';let mouth=negative?'M31 32q5-4 10 0':positive?'M30 29q6 7 12 0':'M32 31h8';let eyebrow=negative?'M29 20l5 2m4 0 5-2':positive?'M29 20q2-2 5 0m4 0q2-2 5 0':'M29 21h5m4 0h5';return '<svg viewBox="0 0 74 100" aria-hidden="true"><ellipse cx="37" cy="96" rx="21" ry="3" fill="#aeb89d" opacity=".23"/><path d="M29 63l-2 27M44 63l4 27" stroke="#657267" stroke-width="9" stroke-linecap="round"/><path d="M25 91h-8m33 0h8" stroke="#59695b" stroke-width="5" stroke-linecap="round"/><path d="M24 41Q36 35 49 41l2 28H23Z" fill="'+shirt+'" stroke="#687f65" stroke-width="1"/><path d="'+arm+'" stroke="'+shirt+'" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M34 35v5h6v-5" fill="'+face+'"/><circle cx="36" cy="23" r="15" fill="'+face+'" stroke="#cbbd9e" stroke-width=".8"/><path d="M21 23Q19 4 36 6Q53 4 51 23Q46 14 43 14Q34 19 25 15Z" fill="'+hair+'"/><path d="'+eyebrow+'" fill="none" stroke="#737a64" stroke-width="1.1" stroke-linecap="round"/><circle cx="32" cy="25" r="1.2" fill="#687061"/><circle cx="40" cy="25" r="1.2" fill="#687061"/><path d="'+mouth+'" fill="none" stroke="#997c61" stroke-width="1.2" stroke-linecap="round"/>'+(id%3===0?'<path d="M27 23h9v5h-9zm11 0h9v5h-9zm-2 1h2" fill="none" stroke="#87917a" stroke-width=".8"/>':'')+(volunteer?'<path d="M31 49h11v13H31Z" fill="#f4edd6" opacity=".8"/><path d="m33 56 3 3 4-5" fill="none" stroke="#809676" stroke-width="1.3"/>':'')+'</svg>';}
+
+  /* 正面版：用旧版的正面人像（有发型、眉毛、表情、手势） */
+  function frontSVG(d, i){
+    return humanSVG({ record: 'V' + i, stance: d.s, role: d.r || '', age: d.a || '' })
+      .replace('<svg ', '<svg class="fig" ');
+  }
+
+  const nodes = PEOPLE.map((d, i) => {
+    const el = document.createElement('div');
+    el.className = 'p v-person';
+    el.style.setProperty('--c', STANCE[d.s] || STANCE['中性']);
+    floor.appendChild(el);
+    return el;
+  });
+
+  /* 六成是老人：驼背、拐杖、白发按概率叠加 */
+  const elRnd = i => {
+    const x = Math.sin(i * 91.7 + 17.3) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  /* 每个人的名字（只在全员场景显示） */
+  const labels = PEOPLE.map((d) => {
+    const s = document.createElement('span');
+    s.className = 'nm';
+    s.textContent = d.n.length > 4 ? d.n.slice(0, 4) + '…' : d.n;
+    floor.appendChild(s);
+    return s;
+  });
+
+  nodes.forEach((el, i) => {
+    const r = elRnd(i);
+    if(r < 0.60){
+      el.classList.add('elder');
+      if(elRnd(i + 100) < 0.62) el.classList.add('cane-on');
+    }
+    const h = elRnd(i + 200);
+    if(h < 0.12) el.classList.add('hat-beret');
+    else if(h < 0.21) el.classList.add('hat-beanie');
+    else if(h < 0.30) el.classList.add('hat-cap');
+    if(elRnd(i + 400) < 0.45) el.classList.add('coat-on');
+    if(elRnd(i + 500) < 0.12) el.classList.add('chair');
+    const chair = el.classList.contains('chair');
+    el._back  = chair ? SVG_CHAIR : SVG_STAND;
+    el._front = frontSVG(PEOPLE[i], i);
+    el._isFront = false;
+    el.innerHTML = el._back;
+  });
+  PEOPLE.forEach((d, i) => { nodes[i].dataset.i = i; });
+
+  /* 稳定的伪随机，保证每次刷新位置一致 */
+  const rnd = (i, salt) => {
+    const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+
+  const W = () => Math.max(1, floor.clientWidth);
+  const H = () => Math.max(1, floor.clientHeight);
+
+  /* 终点：贴着店面那一侧（上方），越往上越小 */
+  /* 全员：按态度扎成三堆，各对齐上方的标题 */
+  function allSlots(indices){
+    const w = W(), h = H();
+    const top = Math.min(116, Math.max(47, h * .24));
+    const bottomGap = Math.min(56, Math.max(30, h * .1));
+    const areaH = Math.max(24, h - top - bottomGap);
+    const CLS = {'正面':'pos','负面':'neg','中性':'mid'};
+    const centerX = { pos: w*0.18, neg: w*0.5, mid: w*0.82 };
+    const groups = { pos: [], neg: [], mid: [] };
+    indices.forEach(i => groups[CLS[PEOPLE[i].s] || 'mid'].push(i));
+
+    const map = {};
+    Object.keys(groups).forEach(k => {
+      const list = groups[k];
+      const n = list.length;
+      if(!n) return;
+
+      /* 每堆按人数分配宽度，又不超过自己那一段 */
+      const maxW = w * ({pos:0.33, neg:0.27, mid:0.29}[k] || 0.27);
+      let cols = Math.max(2, Math.min(8, Math.round(Math.sqrt(n * (maxW / areaH)))));
+      while(cols > 2 && Math.ceil(n / cols) * (areaH / Math.ceil(n / cols)) > areaH * 1.05) cols--;
+      const rows = Math.ceil(n / cols);
+      const spanW = Math.min(maxW, cols * 52);
+      const cw = spanW / cols;
+      const ch = areaH / rows;
+      const s = Math.max(0.22, Math.min(0.78, cw / 44, (ch - Math.min(16, ch * .4)) / 48));
+
+      list.forEach((idx, j2) => {
+        const r = Math.floor(j2 / cols), c = j2 % cols;
+        const rowN = Math.min(cols, n - r * cols);
+        let x = centerX[k] - (rowN * cw) / 2 + c * cw + (cw - 30 * s) / 2;
+        let y = top + r * ch + (ch - 48 * s) / 2;
+        /* 别贴边、别出界 */
+        x = Math.max(30, Math.min(w - 30 - 30 * s, x));
+        y = Math.min(y, h - 40 - 48 * s);
+        map[idx] = { x, y, s };
+      });
+    });
+    return map;
+  }
+
+  function slots(indices){
+    const w = W();
+    const gapY = 46, gapX = 38, headH = 106;
+    const cols = {pos:[], neg:[], mid:[]};
+    indices.forEach(i => cols[CLS[PEOPLE[i].s] || 'mid'].push(i));
+    const colX = {pos: w*0.18, neg: w*0.5, mid: w*0.82};
+    const perRow = Math.max(1, Math.min(5, Math.floor((w*0.26) / gapX)));
+    const map = {};
+    const rowsNeeded = Math.max(...Object.values(cols).map(list => Math.ceil(list.length / perRow)));
+    if (headH + (rowsNeeded - 1) * gapY + 88 > H()) return allSlots(indices);
+    ['pos','neg','mid'].forEach(k => {
+      const list = cols[k];
+      const rows = Math.ceil(list.length / perRow);
+      list.forEach((idx, j) => {
+        const r = Math.floor(j / perRow), c = j % perRow;
+        const rowN = Math.min(perRow, list.length - r*perRow);
+        const depth = rows > 1 ? r / (rows - 1) : 1;
+        const s = 0.82 + 0.18 * depth;
+        const spread = 0.80 + 0.20 * depth;
+        map[idx] = {
+          x: colX[k] + (c - (rowN-1)/2) * gapX * spread - 15 * s,
+          y: headH + r * gapY,
+          s: s
+        };
+      });
+    });
+    return map;
+  }
+
+  /* 起点：贴着键盘那一侧的散乱人群，全宽随机，故意不对齐目标列 */
+  function startPos(i){
+    const w = W(), h = H();
+    return {
+      x: 34 + rnd(i, 1) * (w - 68),
+      y: h - 58 - rnd(i, 2) * 46,
+      s: 1
+    };
+  }
+
+  function bezier(from, to, bow, k){
+    const mx = (from.x + to.x) / 2 + bow;
+    const my = (from.y + to.y) / 2;
+    const u = 1 - k;
+    return {
+      x: u*u*from.x + 2*u*k*mx + k*k*to.x,
+      y: u*u*from.y + 2*u*k*my + k*k*to.y
+    };
+  }
+
+  /* 沿贝塞尔跑，带弧度，路径互相穿插 */
+  function runPath(el, from, to, bow, dur, delay, onDone){
+    el.style.transition = 'none';
+    el.classList.add('run');
+    const t0 = performance.now() + delay;
+    function frame(t){
+      const raw = (t - t0) / dur;
+      const k = raw <= 0 ? 0 : raw >= 1 ? 1 : raw;
+      const e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+      const p = bezier(from, to, bow, e);
+      const s = from.s + (to.s - from.s) * e;
+      /* 按水平速度前倾：往右跑就右侧倾，往左就左侧倾 */
+      const prev = el._px === undefined ? p.x : el._px;
+      const dx = p.x - prev;
+      el._px = p.x;
+      el._py = p.y;
+      const target = Math.max(-9, Math.min(9, dx * 2.2));
+      el._lean = el._lean === undefined ? target : el._lean + (target - el._lean) * 0.12;
+      const lean = el._lean;
+      el.style.transform = 'translate3d(' + p.x + 'px,' + p.y + 'px,0) scale(' + s + ') rotate(' + lean + 'deg)';
+      if(k < 1) requestAnimationFrame(frame);
+      else { el.classList.remove('run'); if(onDone) onDone(); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function place(el, pos){
+    el.style.transition = 'none';
+    el.style.opacity = '';
+    el.style.transform = 'translate3d(' + pos.x + 'px,' + pos.y + 'px,0) scale(' + pos.s + ')';
+    el._px = pos.x; el._py = pos.y;
+  }
+
+  const shown = new WeakMap();
+  function setNum(el, target){
+    if (el.textContent === String(target)) return;
+    el.textContent = String(target);
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+  }
+
+  function tally(indices){
+    const c = {'正面':0,'负面':0,'中性':0};
+    indices.forEach(i => { const s = PEOPLE[i].s; c[s] = (c[s] || 0) + 1; });
+    return c;
+  }
+
+
+  function layout(idx, instant, onDone){
+    const round = ROUNDS[idx];
+    const inRound = [];
+    nodes.forEach((el, i) => {
+      if(round.pick(PEOPLE[i])){ inRound.push(i); el.classList.add('on'); }
+      else el.classList.remove('on', 'run');
+    });
+
+    const isAll = !!round.all;
+    floor.classList.toggle('allmode', isAll);
+    nodes.forEach((el, i) => {
+      const wantFront = isAll && viewFront;
+      if(el._isFront !== wantFront){
+        el.innerHTML = wantFront ? el._front : el._back;
+        el._isFront = wantFront;
+      }
+      el.classList.toggle('front', wantFront);
+    });
+
+    const map = isAll ? allSlots(inRound) : slots(inRound);
+
+    inRound.forEach((i, k) => {
+      const el = nodes[i];
+      const from = startPos(i);
+      el.style.transition = 'none';
+      place(el, from);
+      el._from = from;
+    });
+
+    /* 名字：等小人落位后，按实际位置贴到脚下 */
+    function placeLabels(){
+      if(!isAll){ labels.forEach(lb => { lb.style.display = 'none'; }); return; }
+      const fr = floor.getBoundingClientRect();
+      labels.forEach((lb, i) => {
+        if(!map[i] || !nodes[i].classList.contains('on')){ lb.style.display = 'none'; return; }
+        const r = nodes[i].getBoundingClientRect();
+        lb.style.display = '';
+        lb.style.left = (r.left - fr.left + r.width / 2) + 'px';
+        lb.style.top  = (r.bottom - fr.top + 2) + 'px';
+      });
+    }
+
+    filter = null;
+    nodes.forEach(el => el.classList.remove('dim', 'hl'));
+    updateTabs();
+
+    function settleLayout() {
+      placeLabels();
+      onDone?.();
+    }
+
+    if(instant || inRound.length === 0){
+      inRound.forEach(i => place(nodes[i], map[i]));
+      requestAnimationFrame(settleLayout);
+    } else {
+      let pending = inRound.length;
+      inRound.forEach((i, k) => {
+        const el = nodes[i];
+        const bow = (rnd(i, 3) - 0.5) * 260;          /* 弧度方向与大小各不相同，形成穿插 */
+        const dur = (1750 + rnd(i, 4) * 650) * (nodes[i].classList.contains('elder') ? 1.22 : 1);
+        const delay = 120 + (k % 14) * 55 + rnd(i, 5) * 260;
+        runPath(el, el._from, map[i], bow, dur, delay, () => {
+          if (--pending === 0) settleLayout();
+        });
+      });
+    }
+
+    if(round.all){ citymark.classList.add('out'); }
+    else { setCitymark(round.label); }
+    const c = tally(inRound);
+    function showCounts() {
+      setNum(document.getElementById('n-pos'), c['正面']);
+      setNum(document.getElementById('n-neg'), c['负面']);
+      setNum(document.getElementById('n-mid'), c['中性']);
+    }
+    if (instant) showCounts();
+    else setTimeout(showCounts, 1450);
+  }
+
+  /* 复位：开一辆大巴进来，把这一批人接走 */
+  const bus = document.getElementById('bus');
+
+  /* 车屁股冒几团烟 */
+  function puff(x, y){
+    for(let n = 0; n < 4; n++){
+      const s = document.createElement('i');
+      s.className = 'smoke';
+      s.style.left = (x + (n % 2) * 8) + 'px';
+      s.style.top = (y + (n % 3) * 4) + 'px';
+      s.style.animationDelay = (n * 110) + 'ms';
+      floor.appendChild(s);
+      setTimeout(() => s.remove(), 1500 + n * 110);
+    }
+  }
+
+  function resetRun(nextIdx, done){
+    /* 大巴头顶的路线牌：这一车人开往哪一站 */
+    if(busSign){
+      const next = ROUNDS[nextIdx];
+      busSign.textContent = next ? '下一站 ' + next.label : '末班车';
+    }
+    const active = nodes.filter(el => el.classList.contains('on'));
+    const w = W(), h = H();
+
+    setNum(document.getElementById('n-pos'), 0);
+    setNum(document.getElementById('n-neg'), 0);
+    setNum(document.getElementById('n-mid'), 0);
+
+    if(!active.length){ done(); return; }
+
+    /* 大巴停在偏左的位置 */
+    const busY = h - 122;
+    const busX = Math.max(20, w * 0.20);
+    bus.style.transition = 'none';
+    bus.style.transform = 'translate3d(' + (-170) + 'px,' + busY + 'px,0) scale(1,.96)';
+    bus.classList.add('on');
+    requestAnimationFrame(() => {
+      bus.style.transition = 'transform .55s cubic-bezier(.22,.8,.26,1)';
+      bus.style.transform = 'translate3d(' + busX + 'px,' + busY + 'px,0) scale(1,1)';
+    });
+
+    /* 车门位置 */
+    const doorX = busX + 168;
+    const doorY = busY + 44;
+
+    let left = active.length;
+    active.forEach((el, k) => {
+      const from = { x: el._px ?? 0, y: el._py ?? (h - 70), s: 1 };
+      const to = { x: doorX + (k % 3) * 7 - 7, y: doorY + (k % 2) * 5, s: 0.55 };
+      const bow = (rnd(k, 6) - 0.5) * 90;
+      runPath(el, from, to, bow, 900, 120 + (k % 10) * 55, () => {
+        el.style.transition = 'opacity .18s ease';
+        el.style.opacity = '0';
+        el.classList.remove('on', 'run');
+        if(--left === 0) leave();
+      });
+    });
+
+    function leave(){
+      /* 人上完：车窗里亮出乘客，再开走 */
+      bus.classList.add('loaded');
+      puff(busX + 12, busY + 56);
+      setTimeout(() => {
+        bus.style.transition = 'transform .7s cubic-bezier(.5,0,.75,1)';
+        bus.style.transform = 'translate3d(' + (w + 200) + 'px,' + busY + 'px,0)';
+        setTimeout(() => {
+          bus.classList.remove('on', 'loaded');
+          bus.style.transition = 'none';
+          bus.style.transform = 'translate3d(-300px,' + busY + 'px,0)';
+          done();
+        }, 700);
+      }, 120);
+    }
+  }
+
+  const citymark = document.getElementById('citymark');
+  const busSign  = document.getElementById('bus-sign-text');
+
+  function setCitymark(name){
+    citymark.classList.add('out');
+    setTimeout(() => {
+      citymark.textContent = name;
+      citymark.classList.remove('out');
+    }, 180);
+  }
+
+
+  /* 镜头感翻转：每个人先压扁、换面、再展开，按横坐标错开成一道波 */
+  function cameraFlip(done){
+    const els = nodes.filter(el => el.classList.contains('on'));
+    const w = W();
+    let left = els.length;
+    const t0 = performance.now();
+
+    els.forEach((el, k) => {
+      const x = parseFloat(el.style.getPropertyValue('--x')) || 0;
+      const delay = 90 + (x / Math.max(1, w)) * 520 + rnd(k, 9) * 90;
+      const dur = 620;
+      let swapped = false;
+
+      function step(now){
+        const p = Math.min(1, Math.max(0, (now - t0 - delay) / dur));
+        const c = Math.cos(Math.PI * p);            /* 1 → 0 → -1 */
+        const s = Math.max(0.02, Math.abs(c));
+        const fig = el.querySelector('.fig');
+        if(fig) fig.style.transform = 'scaleX(' + s.toFixed(3) + ')';
+        el.style.opacity = (0.45 + 0.55 * s).toFixed(2);
+
+        if(!swapped && p >= 0.5){
+          el.innerHTML = el._front;
+          el._isFront = true;
+          swapped = true;
+        }
+
+        if(p < 1){ requestAnimationFrame(step); }
+        else {
+          el.style.opacity = '';
+          const f2 = el.querySelector('.fig');
+          if(f2) f2.style.transform = '';
+          if(--left === 0) done();
+        }
+      }
+      requestAnimationFrame(step);
+    });
+
+    if(!els.length) done();
+  }
+
+  /* 进入「全部」：先切镜、排好背面方阵，再整体转过去 */
+  function enterAll(idx){
+    current = idx;                       /* 关键：先认下这是第 4 轮 */
+    viewFront = false;
+    floor.style.transition = 'opacity .26s ease';
+    floor.style.opacity = '.12';
+
+    setTimeout(() => {
+      layout(idx, true);                 /* 背面朝前，先站好 */
+      floor.style.opacity = '1';
+      setTimeout(() => {
+        cameraFlip(() => {
+          viewFront = true;
+          layout(idx, true, finishRound);
+        });
+      }, 260);
+    }, 280);
+  }
+
+  function finishRound() {
+    if (sizeChanged) {
+      sizeChanged = false;
+      layout(current, true, finishRound);
+      return;
+    }
+    if (current === lastRound && viewFront) {
+      const labelFades = labels[0].getAnimations();
+      Promise.allSettled(labelFades.map(animation => animation.finished)).then(() => {
+        busy = false;
+        if (managed) parent.postMessage({ type: 'voices:complete' }, '*');
+      });
+    } else {
+      busy = false;
+      hint.textContent = current === lastRound - 1 ? '继续往下滑，查看全部人物' : '继续往下滑，查看下一组';
+    }
+  }
+
+  function go(idx, instant = false){
+    if(busy || idx === current) return;
+    busy = true;
+    hint.textContent = '正在排队…';
+
+    if(instant || (managed && reducedMotion.matches)) {
+      current = idx;
+      viewFront = idx === lastRound;
+      layout(idx, true, finishRound);
+    } else if(idx === lastRound) {
+      enterAll(idx);
+    } else if(current < 0) {
+      current = idx;
+      layout(idx, false, finishRound);
+    } else {
+      resetRun(idx, () => {
+        current = idx;
+        layout(idx, false, finishRound);
+      });
+    }
+  }
+
+  const tabs = document.getElementById('tabs');
+  const tabBtns = [];
+  ROUNDS.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.className = 'v-region';
+    b.textContent = r.label;
+    b.addEventListener('click', () => {
+      if(busy) return;
+      if(current === ROUNDS.length - 1){
+        /* 全员状态：点城市 = 筛选高亮 */
+        if(r.all){ filter = null; }
+        else { filter = (filter === i ? null : i); }
+        applyFilter(); updateTabs();
+        if(filter === null){
+          hint.textContent = '70 人 · 点城市标签可筛选';
+        } else {
+          const n = PEOPLE.filter(ROUNDS[filter].pick).length;
+          hint.textContent = '只看 ' + ROUNDS[filter].label + ' · ' + n + ' 人（再点一次取消）';
+        }
+        hint.style.opacity = '1';
+        return;
+      }
+      go(i);
+    });
+    tabs.appendChild(b);
+    tabBtns.push(b);
+  });
+
+  function applyFilter(){
+    nodes.forEach((el, i) => {
+      const on = el.classList.contains('on');
+      const hit = filter === null || ROUNDS[filter].pick(PEOPLE[i]);
+      el.classList.toggle('dim', on && !hit);
+      el.classList.toggle('hl', on && filter !== null && hit);
+      if(labels[i]) labels[i].classList.toggle('dim', on && !hit);
+    });
+  }
+
+  function updateTabs(){
+    tabBtns.forEach((b, i) => {
+      const sel = (current === ROUNDS.length - 1)
+        ? (i === ROUNDS.length - 1 ? filter === null : filter === i)
+        : i === current;
+      b.setAttribute('aria-selected', String(sel));
+      b.classList.toggle('active', sel);
+    });
+  }
+
+  function reportInput(delta) {
+    parent.postMessage({ type: 'voices:input', delta }, '*');
+  }
+
+  function advanceRound() {
+    if (started && current >= 0 && current < lastRound) go(current + 1);
+  }
+
+  let acc = 0;
+  (managed ? window : floor).addEventListener('wheel', event => {
+    if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    if (managed) {
+      if (!pinned || !delta) return;
+      event.preventDefault();
+      reportInput(delta);
+    } else if (Math.abs(delta) >= 4) {
+      acc += delta;
+      if (Math.abs(acc) > 40) { acc = 0; advanceRound(); }
+    }
+  }, { passive: false });
+
+  let touchY;
+  const gestureArea = managed ? window : floor;
+  gestureArea.addEventListener('touchstart', event => {
+    touchY = event.touches.length === 1 ? event.touches[0].clientY : undefined;
+  }, { passive: true });
+  gestureArea.addEventListener('touchmove', event => {
+    if (pinned && event.touches.length === 1) event.preventDefault();
+  }, { passive: false });
+  gestureArea.addEventListener('touchend', event => {
+    if (touchY === undefined || event.touches.length) return;
+    const distance = touchY - event.changedTouches[0].clientY;
+    touchY = undefined;
+    if (pinned) reportInput(distance);
+    else if (!managed && distance > 30) advanceRound();
+  }, { passive: true });
+  addEventListener('keydown', event => {
+    if (!pinned || event.ctrlKey || event.metaKey || event.altKey) return;
+    const down = ['ArrowDown', 'PageDown', 'End'];
+    const up = ['ArrowUp', 'PageUp', 'Home'];
+    let delta = down.includes(event.key) ? 64 : up.includes(event.key) ? -64 : 0;
+    if (event.key === ' ' && !event.target.closest?.('button, a')) delta = event.shiftKey ? -64 : 64;
+    if (!delta) return;
+    event.preventDefault();
+    if (!event.repeat) reportInput(delta);
+  });
+
+  function showTip(p){
+    if(!p || !p.classList.contains('on')) return;
+    const d = PEOPLE[+p.dataset.i];
+    document.getElementById('tip-who').textContent = d.n + (d.a ? '　' + d.a : '');
+    document.getElementById('tip-meta').textContent = [d.c, d.r, d.g].filter(Boolean).join(' · ');
+    document.getElementById('tip-q').textContent = d.q || '';
+    document.getElementById('tip-src').textContent = '来源：' + (d.src || '访谈记录');
+
+    /* 跟着小人：优先放在右侧，右边放不下就放左侧；上下夹在舞台内 */
+    tip.classList.add('on');
+    const fr = floor.getBoundingClientRect();
+    const r = p.getBoundingClientRect();
+    const tw = tip.offsetWidth || 248;
+    const th = tip.offsetHeight || 150;
+    const gap = 14;
+    let left = r.right - fr.left + gap;
+    if(left + tw > fr.width - 8) left = r.left - fr.left - tw - gap;
+    left = Math.max(8, Math.min(left, fr.width - tw - 8));
+    let top = r.top - fr.top + r.height / 2 - th / 2;
+    top = Math.max(8, Math.min(top, fr.height - th - 44));
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    tip.style.bottom = 'auto';
+  }
+  floor.addEventListener('mouseover', e => showTip(e.target.closest('.p')));
+  floor.addEventListener('click', e => {
+    const person = e.target.closest('.p.on');
+    if (person) showTip(person);
+    else tip.classList.remove('on');
+  });
+  floor.addEventListener('mouseout', e => { if(e.target.closest('.p')) tip.classList.remove('on'); });
+
+  function seed(){
+    const list = [];
+    nodes.forEach((el, i) => { if(ROUNDS[0].pick(PEOPLE[i])){ list.push(i); el.classList.add('on'); } });
+    list.forEach(i => {
+      const from = startPos(i);
+      nodes[i]._from = from;
+      place(nodes[i], from);
+    });
+  }
+
+  function boot(){
+    if(started) return;
+    started = true;
+    if (managed && reducedMotion.matches) go(lastRound, true);
+    else setTimeout(() => { if (current < 0) go(0); }, managed ? 280 : 1500);
+  }
+
+  const qp = new URLSearchParams(location.search);
+  const forced = qp.get('state');
+  if(qp.get('static') === '1') document.documentElement.classList.add('no-anim');
+
+  requestAnimationFrame(() => {
+    seed();
+    if(forced === 'queue'){
+      const r = Math.min(ROUNDS.length-1, Math.max(0, +(qp.get('r') || 0)));
+      if(ROUNDS[r] && ROUNDS[r].all) viewFront = true;
+      current = r; layout(r, true);
+      if(qp.get('tip') === 'auto'){ showTip(document.querySelector('.p.on')); }
+      return;
+    }
+    if(forced === 'crowd') return;
+    if(forced === 'run'){ setTimeout(()=> go(0), 60); return; }
+    if(managed) return;
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(es => es.forEach(en => { if(en.isIntersecting) boot(); }), {threshold:.3}).observe(floor);
+      setTimeout(boot, 5000);
+    } else boot();
+  });
+
+  addEventListener('resize', () => {
+    if (busy) sizeChanged = true;
+    else if (current >= 0) layout(current, true);
+  });
+
+  /* 给外部页面用：滚到第几段，就播第几轮 */
+  window.__voices = { play: (r) => go(r, r < current) };
+  addEventListener('message', (e) => {
+    const d = e.data;
+    if (e.source !== parent || !d) return;
+    if (managed && d.type === 'voices:check') parent.postMessage({ type: 'voices:ready' }, '*');
+    if (managed && (d.type === 'voices:pin' || d.type === 'voices:unpin')) {
+      pinned = d.type === 'voices:pin';
+      document.body.classList.toggle('voices-pinned', pinned);
+      if (pinned) {
+        if (!started) hint.textContent = '正在排队…';
+        boot();
+      }
+    }
+    if (managed && d.type === 'voices:advance' && pinned) advanceRound();
+    if(d.type !== 'voices:round') return;
+    const r = Math.max(0, Math.min(ROUNDS.length - 1, d.round | 0));
+    go(r, r < current);
+  });
+  if(location.search.indexOf('embed=1') > -1) document.body.classList.add('embed');
+})();
+
+</script>
+<script>
+  // The guide has its own place outside the animated crowd.
+  addEventListener('message',event=>{
+    if(event.source===parent && event.data?.type==='voices:guide'){
+      document.querySelector('.voice-guide').classList.toggle('resting',event.data.sleeping);
+    }
+  });
+</script>
+</body>
+</html>

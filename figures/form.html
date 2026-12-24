@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>广州市长者饭堂助餐配餐服务申请表</title>
+<style>
+  :root{
+    --paper:#FFFAF0; --desk:#F7F0DE; --ink:#1F1F1F; --muted:#6B6B6B;
+    --line:#3A3A3A; --thin:#9A9A9A; --blue:#4F6B72; --red:#B5342A; --yellow:#FFF6D8;
+    --note:#F7F4EC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--desk);color:var(--ink);
+    font-family:'SimSun','Songti SC','Noto Serif CJK SC',serif;}
+  body{padding:28px 16px 60px;display:flex;justify-content:center;gap:16px;align-items:flex-start}
+
+  /* ============ 纸张 ============ */
+  .sheet{
+    width:794px;background:var(--paper);padding:46px 56px 40px;position:relative;
+    box-shadow:0 2px 14px rgba(0,0,0,.16);min-height:1080px;
+  }
+  .sheet::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.012) 0 1px,transparent 1px 26px)}
+  .annex{font-size:13px;color:var(--muted);letter-spacing:1px}
+  .no{position:absolute;right:56px;top:46px;font-size:12px;color:var(--muted);font-family:Arial,sans-serif}
+  .no b{color:var(--ink);font-weight:normal;border-bottom:1px solid var(--thin);padding:0 26px 1px}
+  h1{font-family:'SimHei','Microsoft YaHei',sans-serif;font-size:23px;font-weight:700;
+     text-align:center;letter-spacing:2px;margin:6px 0 6px}
+  .sub{text-align:center;font-size:12px;color:var(--muted);letter-spacing:1px;margin-bottom:18px}
+  .meta{display:flex;flex-direction:column;gap:7px;font-size:13px;margin:0 0 8px}
+  .meta span b{font-weight:normal;border-bottom:1px solid var(--thin);padding:0 14px 1px}
+
+  /* ============ 表格 ============ */
+  table.form{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px}
+  table.form td{border:1px solid var(--line);padding:8px 10px;height:38px;vertical-align:middle;line-height:1.5}
+  td.lab{width:118px;background:#FAFAF8;text-align:center;color:#222;letter-spacing:.5px}
+  td.val{position:relative}
+  td.val[data-field]{cursor:pointer;transition:background .15s}
+  td.val[data-field]:hover{background:var(--yellow)}
+  td.val[data-field].on{background:#FFF1C9;box-shadow:inset 0 0 0 2px var(--blue)}
+  td.val[data-field]::after{content:'' attr(data-n);position:absolute;right:4px;top:2px;
+    font:9px/1 Arial;color:#B9B2A0;opacity:0;transition:opacity .15s}
+  td.val[data-field]:hover::after,td.val[data-field].on::after{opacity:.85}
+  .ph{display:inline-block;min-width:120px;border-bottom:1px dashed #C8C2B4;height:18px;vertical-align:-3px}
+  .chk{font-family:'SimSun',serif;margin-right:12px;white-space:nowrap}
+  .chk i{font-style:normal;font-family:'Segoe UI Symbol',Arial;margin-right:3px}
+
+  .topline{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .photo{width:92px;height:118px;border:1px solid var(--line);flex:none;
+    display:grid;place-items:center;color:#B0AAA0;font-size:12px;letter-spacing:2px;background:#FCFCFA}
+
+  .sign{margin-top:14px;display:flex;justify-content:space-between;font-size:13px}
+  .sign span b{font-weight:normal;border-bottom:1px solid var(--thin);padding:0 40px 1px}
+
+  .promise{margin-top:12px;font-size:12.5px;line-height:1.9;color:#3A3A3A}
+  .promise b{font-family:'SimHei',sans-serif;font-weight:600}
+  .promise .prow{margin-top:8px;color:#555}
+  .opinion{margin-top:18px;border:1px solid var(--line);padding:10px 12px;min-height:92px;position:relative}
+  .opinion h4{font-family:'SimHei',sans-serif;font-size:13px;font-weight:600;margin-bottom:6px}
+  .opinion small{position:absolute;right:12px;bottom:10px;color:var(--muted);font-size:11px}
+  .seal{position:absolute;right:34px;bottom:14px;width:88px;height:88px;border:3px solid rgba(181,52,42,.75);
+    border-radius:50%;color:rgba(181,52,42,.8);display:grid;place-items:center;text-align:center;
+    font-family:'SimHei',sans-serif;font-size:11px;line-height:1.3;transform:rotate(-9deg);
+    opacity:.9;letter-spacing:1px}
+
+  .tips{margin-top:16px;font-size:11.5px;color:var(--muted);line-height:1.9}
+  .tips b{color:#444;font-weight:normal}
+
+  /* ============ 侧栏批注 ============ */
+  .side{width:280px;position:sticky;top:24px;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--note);border:1px solid #DED6C4;border-radius:4px;padding:16px 16px 14px}
+  .card .k{font-size:11px;letter-spacing:2px;color:#9A8F76}
+  .card h3{font-family:'SimHei',sans-serif;font-size:15px;margin:6px 0 8px;font-weight:600}
+  .card p{font-size:12.5px;line-height:1.85;color:#3A3A3A}
+  .card .src{margin-top:10px;font-size:11px;color:#8A8371;border-top:1px dashed #D8CFBC;padding-top:8px}
+  .card.warn{background:#FDF1EE;border-color:#EBC7BF}
+  .card.warn h3{color:var(--red)}
+  .card.hint{border-style:dashed}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .btn{flex:1;font:inherit;font-size:12.5px;padding:9px 10px;border-radius:3px;cursor:pointer;
+    border:1px solid var(--blue);background:var(--blue);color:#fff}
+  .btn.ghost{background:#FFFAF0;color:var(--blue)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .progress{display:flex;gap:3px;margin-top:12px}
+  .progress i{flex:1;height:4px;background:#DCD6C8;border-radius:2px}
+  .progress i.on{background:#5C7C57}
+
+  /* ============ 回执 ============ */
+  .receipt-wrap{position:fixed;inset:0;background:rgba(30,28,24,.55);display:none;place-items:center;z-index:50;padding:24px}
+  .receipt-wrap.on{display:grid}
+  .receipt{width:420px;background:#FFFDF6;padding:26px 28px;border-radius:3px;position:relative;
+    box-shadow:0 18px 48px rgba(0,0,0,.3);font-family:'SimSun',serif}
+  .receipt::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;
+    background:radial-gradient(circle at 6px 8px,transparent 5px,#FFFDF6 5px) repeat-x;background-size:12px 8px}
+  .receipt h3{font-family:'SimHei',sans-serif;font-size:16px;text-align:center;letter-spacing:2px;margin-bottom:4px}
+  .receipt .rno{text-align:center;font-size:11px;color:var(--muted);margin-bottom:14px;font-family:Arial}
+  .receipt dl{display:grid;grid-template-columns:96px 1fr;gap:7px 8px;font-size:12.5px;line-height:1.6}
+  .receipt dt{color:#6B6B6B}
+  .receipt .list{margin-top:12px;border-top:1px dashed #CFC7B5;padding-top:10px;font-size:12px;line-height:1.9;color:#3A3A3A}
+  .receipt .big{margin-top:12px;background:#F3F7EF;border:1px solid #CFE0C6;color:#2C5A34;
+    padding:9px 10px;font-size:12.5px;border-radius:3px}
+  .receipt .close{position:absolute;right:12px;top:10px;font-size:20px;color:#999;cursor:pointer;background:none;border:0}
+
+  /* 嵌入模式：去掉桌面色，让纸张直接落在页面底色上 */
+  body.embed{background:#FFFAF0;padding:6px 0 10px}
+  body.embed::before{content:none}
+  body.embed .sheet{box-shadow:0 2px 10px rgba(60,54,40,.10)}
+
+  @media (max-width:1080px){
+    body{flex-direction:column;align-items:center}
+    .side{width:794px;max-width:100%;position:static;flex-direction:row;flex-wrap:wrap}
+    .card{flex:1;min-width:260px}
+  }
+  @media (max-width:840px){
+    .sheet{width:100%;padding:26px 18px 30px;min-height:0}
+    .photo{display:none}
+    table.form{font-size:12.5px}
+    td.lab{width:96px}
+  }
+
+  /* ============ 打印 ============ */
+  @media print{
+    body{background:#FFFAF0;padding:0;display:block}
+    .side,.no-print,.receipt-wrap{display:none !important}
+    .sheet{width:auto;box-shadow:none;padding:0;min-height:0}
+    .sheet::after{display:none}
+    table.form td[data-field]:hover{background:none}
+    td.val[data-field]::after{display:none}
+    td.val[data-field].on{background:none;box-shadow:none}
+    @page{size:A4;margin:16mm 14mm}
+  }
+
+  .ch2-embed body{padding-bottom:10px}
+  .ch2-embed .sheet{min-height:0}
+</style>
+<style>@media(max-width:600px){.sheet{padding:20px 9px}.sheet table{width:100%;table-layout:fixed;overflow-wrap:anywhere}.sheet td.lab{width:auto}.sheet table.form td{padding:5px 3px}.sheet .ph{min-width:0}.card{min-width:0;flex-basis:100%}}</style></head>
+<body>
+
+<main class="sheet" id="sheet">
+  <div class="annex">附件 1</div>
+  <div class="no">编号：<b>JN-2026-1203-047</b></div>
+
+  <h1>广州市长者饭堂助餐配餐服务申请表</h1>
+  <div class="sub">（60 周岁及以上老年人适用）</div>
+
+  <div class="topline">
+    <div class="meta">
+      <span>街道（镇）：<b>江南中街道</b>　　受理点：<b>贵德东社区居委会</b></span>
+      <span>填表日期：<b>2026 年 12 月 3 日</b></span>
+    </div>
+    <div class="photo">照 片</div>
+  </div>
+
+  <table class="form">
+    <tr>
+      <td class="lab">姓名</td>
+      <td class="val" data-field="1" data-n="1">陈秀兰</td>
+      <td class="lab">性别</td>
+      <td class="val" data-field="2" data-n="2">女</td>
+    </tr>
+    <tr>
+      <td class="lab">出生年月</td>
+      <td class="val" data-field="3" data-n="3">1945 年 3 月</td>
+      <td class="lab">身份证号</td>
+      <td class="val" data-field="4" data-n="4">4401**********0027</td>
+    </tr>
+    <tr>
+      <td class="lab">联系电话</td>
+      <td class="val" data-field="5" data-n="5">136 **** 8821（子代填）</td>
+      <td class="lab">所属街道</td>
+      <td class="val" data-field="8" data-n="8">江南中街道 贵德东社区</td>
+    </tr>
+    <tr>
+      <td class="lab">户籍地址</td>
+      <td class="val" colspan="3" data-field="6" data-n="6">广州市海珠区江南中街贵德东社区复兴十巷 24 号 603</td>
+    </tr>
+    <tr>
+      <td class="lab">居住地址</td>
+      <td class="val" colspan="3" data-field="7" data-n="7">同上（☑ 与户籍一致　□ 不一致）</td>
+    </tr>
+    <tr>
+      <td class="lab">是否特殊困难<br>老年人</td>
+      <td class="val" data-field="9" data-n="9">
+        <span class="chk"><i>□</i>是</span><span class="chk"><i>☑</i>否</span>
+      </td>
+      <td class="lab">年龄档</td>
+      <td class="val" data-field="10" data-n="10">
+        <span class="chk"><i>□</i>60—79 岁</span><span class="chk"><i>☑</i>80 岁及以上</span>
+      </td>
+    </tr>
+    <tr>
+      <td class="lab">照护等级</td>
+      <td class="val" data-field="11" data-n="11">
+        <span class="chk"><i>☑</i>无</span><span class="chk"><i>□</i>一级</span><span class="chk"><i>□</i>二级及以上</span>
+      </td>
+      <td class="lab">餐食偏好</td>
+      <td class="val" data-field="13" data-n="13">
+        <span class="chk"><i>☑</i>普食</span><span class="chk"><i>□</i>软食</span><span class="chk"><i>□</i>流食</span>
+      </td>
+    </tr>
+    <tr>
+      <td class="lab">是否需要<br>送餐上门</td>
+      <td class="val" data-field="12" data-n="12" id="deliverCell">
+        <span class="chk" data-v="yes"><i>☑</i>是</span><span class="chk" data-v="no"><i>□</i>否</span>
+      </td>
+      <td class="lab">扣费账户</td>
+      <td class="val" data-field="14" data-n="14">广州银行 尾号 8821（代扣）</td>
+    </tr>
+  </table>
+
+  <div class="sign">
+    <span>申请人签名：<b>陈秀兰</b></span>
+    <span>代办人：<b>陈志强（孙）</b></span>
+    <span>日期：<b>2026 年 12 月 3 日</b></span>
+  </div>
+
+  <div class="opinion">
+    <h4>办理点意见</h4>
+    <div style="font-size:12.5px;line-height:1.9;color:#3A3A3A">
+      材料齐全，同意受理。已核对身份证与户口簿原件，复印件留存。
+    </div>
+    <small>经办人签字：＿＿＿＿＿＿　　日期：2026 年 12 月 3 日</small>
+    <div class="seal">贵德东社区<br>居民委员会</div>
+  </div>
+
+  <div class="promise">
+    <b>申请人承诺：</b>本人保证以上填写内容真实、完整；如有不实，愿承担相应责任。已阅读并同意按公示标准缴纳餐费。
+    <div class="prow">签名：＿＿＿＿＿＿＿＿　　　　日期：＿＿＿＿年＿＿月＿＿日</div>
+  </div>
+
+  <div class="tips">
+    <b>说明：</b>1. 本表一式两份，办理点、申请人各存一份。2. 户籍地址与居住地址不一致的，需提供居住证明。
+    3. 申请送餐服务的，另需接受第三方评估。4. 享受就餐补贴的资格，由街道在 3 个工作日内确认。
+  </div>
+</main>
+
+<aside class="side no-print">
+  <div class="card hint" id="introCard">
+    <div class="k">怎么读这张表</div>
+    <h3>点任意一格，看它为什么问</h3>
+    <p>十四个空，每一个都对应一条规则。填错一格，可能就少拿一档补贴。</p>
+    <div class="row"><button class="btn ghost" id="startBtn">从第一格开始</button></div>
+  </div>
+
+  <div class="card" id="noteCard" hidden>
+    <div class="k" id="noteNo">第 1 格</div>
+    <h3 id="noteTitle">姓名</h3>
+    <p id="noteBody"></p>
+    <div class="src" id="noteSrc"></div>
+  </div>
+
+  <div class="card" id="forkCard" hidden>
+    <div class="k">第 12 格 · 分叉</div>
+    <h3 id="forkTitle">要送餐，还是自己走？</h3>
+    <p id="forkBody"></p>
+    <div class="row">
+      <button class="btn" data-fork="yes">要送餐</button>
+      <button class="btn ghost" data-fork="no">自己走</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="k">填写进度</div>
+    <div class="progress" id="prog"></div>
+    <p style="margin-top:8px;font-size:12px" id="progText">已填 0 / 14 格</p>
+    <div class="row">
+      <button class="btn" id="submitBtn">提交并生成回执</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="printBtn">打印这张表</button>
+    </div>
+  </div>
+</aside>
+
+<div class="receipt-wrap" id="receiptWrap">
+  <div class="receipt" role="dialog" aria-modal="true" aria-label="受理回执">
+    <button class="close" id="closeReceipt" aria-label="关闭">×</button>
+    <h3>受 理 回 执</h3>
+    <div class="rno">NO. JN-2026-1203-047</div>
+    <dl>
+      <dt>申请人</dt><dd>陈秀兰</dd>
+      <dt>办理事项</dt><dd>长者饭堂助餐配餐（含送餐）</dd>
+      <dt>办理点</dt><dd>江南中街道贵德东社区居委会</dd>
+      <dt>受理时间</dt><dd>2026-12-03 10:42</dd>
+      <dt>经办人</dt><dd>李（工号 0417）</dd>
+    </dl>
+    <div class="big">三个工作日内确认就餐补贴资格（12 月 8 日前）。</div>
+    <div class="list">
+      需交材料：① 身份证复印件　② 户口簿首页与本人页　③ 扣费账户复印件<br>
+      送餐服务：另行安排评估，本访谈个案的评估费为 100 元。
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  if(window.self !== window.top || location.search.indexOf('embed=1') > -1){ document.body.classList.add('embed'); document.documentElement.style.background='#FFFAF0'; }
+  const FIELDS = {
+    1:{t:'姓名',b:'与身份证一致。系统按姓名和身份证号匹配老年人档案，名字写错一个字就查不到人。',s:'《管理办法》第二十一条'},
+    2:{t:'性别',b:'档案登记用。部分区在统计高龄、独居老人时按性别分组。',s:'表单字段'},
+    3:{t:'出生年月',b:'决定两件事：是否满 60 岁、是否满 80 岁。80 岁是补贴的一档分界。',s:'〔1〕第六条第（三）项'},
+    4:{t:'身份证号',b:'核验户籍与年龄的唯一凭据。第 17 位还能看出性别，系统会自动比对。',s:'〔6〕4.1.5'},
+    5:{t:'联系电话',b:'送餐员联系用。建议留常用手机号；不少老人留的是子女的号码。',s:'〔2〕三（五）'},
+    6:{t:'户籍地址',b:'就餐补贴按户籍算。户籍在海珠、住在荔湾，补贴仍按海珠的标准。',s:'〔1〕第六条'},
+    7:{t:'居住地址',b:'服务按居住地给。和户籍不一致时，要提供居住证明；跨街道还要注销原卡、重新注册。',s:'〔2〕三（一）'},
+    8:{t:'所属街道／社区',b:'决定哪间饭堂接单、哪个居委会受理。填错社区，表会被退回重填。',s:'〔2〕三（一）'},
+    9:{t:'是否特殊困难老年人',b:'勾“是”，进入免费档（12 元档全免）。特困供养、百岁老人、低保失能都算。勾“否”，按普通档。',s:'〔6〕4.1.5'},
+    10:{t:'年龄档',b:'60—79 岁自付 9 元；80 岁以上、经济困难失能或纯老家庭，自付 6 元。差一岁，差三块钱。',s:'〔1〕第六条　〔6〕4.1.5'},
+    11:{t:'照护等级',b:'决定送餐补贴是 2 元还是 4 元一次。等级由第三方评估确定，不是自己填。',s:'〔1〕第十条　〔6〕4.1.2'},
+    12:{t:'是否需要送餐上门',b:'这一格是全表的分叉点。在本访谈个案中，选“是”涉及另做评估、交 100 元；选“否”，就得自己走过去，约 18 分钟。',s:'〔1〕第十条　〔6〕4.1.5'},
+    13:{t:'餐食偏好',b:'软食、流食要提前说，厨房要单独做。很多点位默认只做普食。',s:'〔6〕4.1.4'},
+    14:{t:'扣费账户',b:'餐费从卡里代扣。没有账户就只能现金，部分点位不收现金。',s:'〔1〕第十四条'}
+  };
+
+  const cells = [...document.querySelectorAll('td[data-field]')];
+  const prog = document.getElementById('prog');
+  const noteCard = document.getElementById('noteCard');
+  const introCard = document.getElementById('introCard');
+  const forkCard = document.getElementById('forkCard');
+  const filled = new Set();
+
+  // 进度条 14 段
+  for(let i=0;i<14;i++){ const s=document.createElement('i'); prog.appendChild(s); }
+  const segs = [...prog.children];
+
+  function paintProgress(){
+    segs.forEach((s,i)=> s.classList.toggle('on', filled.has(String(i+1))));
+    document.getElementById('progText').textContent = `已填 ${filled.size} / 14 格`;
+  }
+
+  function showNote(n){
+    const d = FIELDS[n];
+    cells.forEach(c=>c.classList.toggle('on', c.dataset.field === n));
+    introCard.hidden = true;
+    noteCard.hidden = false;
+    document.getElementById('noteNo').textContent = '第 ' + n + ' 格';
+    document.getElementById('noteTitle').textContent = d.t;
+    document.getElementById('noteBody').textContent = d.b;
+    document.getElementById('noteSrc').textContent = '依据：' + d.s;
+    forkCard.hidden = (n !== '12');
+  }
+
+  document.addEventListener('click', e=>{
+    const cell = e.target.closest('td[data-field]');
+    if(cell){
+      const n = cell.dataset.field;
+      filled.add(n);
+      paintProgress();
+      showNote(n);
+      return;
+    }
+    const fk = e.target.closest('[data-fork]');
+    if(fk){
+      const yes = fk.dataset.fork === 'yes';
+      const cell = document.getElementById('deliverCell');
+      cell.innerHTML = yes
+        ? '<span class="chk"><i>☑</i>是</span><span class="chk"><i>□</i>否</span>'
+        : '<span class="chk"><i>□</i>是</span><span class="chk"><i>☑</i>否</span>';
+      document.getElementById('forkTitle').textContent = yes ? '本例选送餐：评估费 100 元' : '不送餐：自己走 18 分钟';
+      document.getElementById('forkBody').textContent = yes
+        ? '送餐补贴按等级 2 元／4 元一次。本访谈个案的评估费为 100 元，由个人支付。'
+        : '最近的饭堂步行约 18 分钟，上桥要歇两次。下雨天基本去不了。';
+      forkCard.classList.toggle('warn', yes);
+      filled.add('12'); paintProgress();
+      return;
+    }
+  });
+
+  document.getElementById('startBtn').onclick = ()=> showNote('1');
+  document.getElementById('printBtn').onclick = ()=> window.print();
+  document.getElementById('submitBtn').onclick = ()=> {
+    document.getElementById('receiptWrap').classList.add('on');
+  };
+  document.getElementById('closeReceipt').onclick = ()=> {
+    document.getElementById('receiptWrap').classList.remove('on');
+  };
+  document.getElementById('receiptWrap').addEventListener('click', e=>{
+    if(e.target.id === 'receiptWrap') e.currentTarget.classList.remove('on');
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape') document.getElementById('receiptWrap').classList.remove('on');
+  });
+
+  // 从微信“打印”跳转过来时，直接打开第 12 格
+  if(location.search.indexOf('print=1') > -1){
+    ['1','2','3','4','5','6','7','8','9','10','11','12','13','14'].forEach(n=>filled.add(n));
+    paintProgress();
+    showNote('12');
+  }
+  paintProgress();
+})();
+</script>
+
+<script>
+/* 向父页面报告自身高度，父页据此撑开 iframe，避免内部滚动 */
+(function(){
+  if(window.parent && window.parent !== window){ document.documentElement.classList.add('ch2-embed'); }
+  document.body.setAttribute('data-measure','');
+
+  /* 量内容本身的高度，不能量 document.scrollHeight：它会被 iframe 视口撑大，形成正反馈 */
+  function box(){
+    return document.querySelector('[data-measure]') ||
+           document.body;
+  }
+  var last = -1;
+  function report(){
+    var el = box();
+    if(!el) return;
+    var h = Math.ceil(el.getBoundingClientRect().height);
+    if(h < 60) return;                 // 还没渲染好
+    if(Math.abs(h - last) < 4) return; // 没变化就不发，避免抖动
+    last = h;
+    try{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({type:'ch2:height', h:h}, '*');
+      }
+    }catch(e){}
+  }
+  window.addEventListener('load', report);
+  window.addEventListener('resize', report);
+  setTimeout(report, 300);
+  setTimeout(report, 1000);
+  setTimeout(report, 2400);
+  if(window.ResizeObserver){
+    new ResizeObserver(function(){ report(); }).observe(box() || document.body);
+  }
+})();
+</script>
+
+<script src="../assets/fanya-figure.js"></script></body>
+</html>

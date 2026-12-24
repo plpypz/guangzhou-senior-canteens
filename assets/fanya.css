@@ -1,0 +1,10 @@
+#fanya{position:fixed;inset:0 auto auto 0;z-index:170;width:0;height:0;pointer-events:none}
+#fanya img{display:block;width:52px;height:60px;object-fit:contain;filter:drop-shadow(0 2px 1px #44351930)}
+#fanya .words{position:absolute;font:15px/1.5 system-ui,sans-serif;color:#354634;background:#fffaf0;border:1px solid #a99e80;border-radius:9px;padding:5px 9px;width:max-content;max-width:min(215px,65vw);box-sizing:border-box;overflow-wrap:anywhere}
+#fanya.jump img{animation:fanya-hop .38s ease-out}@keyframes fanya-hop{45%{transform:translateY(-7px) rotate(-4deg)}}
+#fanya-switch{position:fixed;bottom:max(5px,env(safe-area-inset-bottom));right:8px;font:12px/1.4 system-ui;padding:5px 8px;background:#fffaf0;color:#38463c;z-index:171;border:1px solid #baad90;border-radius:14px}
+@media(max-width:600px){#fanya img{width:42px;height:48px}#fanya .words{font-size:14px;max-width:min(190px,65vw)}}
+@media(prefers-reduced-motion:reduce){#fanya.jump img{animation:none}}
+@media print{#fanya,#fanya-switch{display:none!important}}
+
+#fanya{width:52px;height:60px}#fanya[hidden]{display:none}@media(max-width:600px){#fanya{width:42px;height:48px}}

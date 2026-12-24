@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微信 · 江南中长者饭堂 李主任</title>
+<style>
+  :root{
+    --bg:#F7F0DE; --card:#FFFAF0; --line:#E2E2E2; --ink:#191919; --muted:#9A9A9A;
+    --green:#D8E3C7; --green-d:#79956D; --white:#FFFAF0; --blue:#576B95; --red:#FA5151;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#DCDCDC;display:grid;place-items:center;font:15px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;color:var(--ink);padding:18px}
+  .phone{
+    width:min(430px,100%);height:min(720px,calc(100vh - 36px));background:var(--card);
+    border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden;
+    opacity:0;transform:translateY(26px) scale(.98);transition:opacity .32s ease,transform .32s cubic-bezier(.2,.8,.2,1)
+  }
+  .phone.in{opacity:1;transform:none}
+  .hd{background:#F7F0DE;border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px;flex:none}
+  .hd .back{font-size:20px;color:#333;line-height:1}
+  .hd .who{flex:1;text-align:center}
+  .hd .who b{display:block;font-size:16px;font-weight:600}
+  .hd .who span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  .hd .more{font-size:18px;color:#333}
+
+  .body{flex:1;overflow-y:auto;padding:16px 14px 26px;background:var(--bg)}
+  .time{text-align:center;font-size:11px;color:#B2B2B2;margin:6px 0 14px}
+
+  .row{display:flex;gap:8px;margin-bottom:14px;align-items:flex-start}
+  .row.me{flex-direction:row-reverse}
+  .ava{width:36px;height:36px;border-radius:4px;flex:none;display:grid;place-items:center;font-size:12px;color:#fff}
+  .ava.her{background:#6E866B}
+  .ava.me{background:#4F6B72}
+  .bub{max-width:76%;background:var(--white);padding:9px 12px;border-radius:6px;font-size:14.5px;line-height:1.55;
+       position:relative;box-shadow:0 1px 0 rgba(0,0,0,.03);opacity:0;transform:translateY(6px);
+       animation:pop .24s ease forwards}
+  .row.me .bub{background:var(--green)}
+  @keyframes pop{to{opacity:1;transform:none}}
+  .bub .cn{color:#4A4A4A;font-size:12.5px;display:block;margin-top:4px}
+
+  .file{width:250px;background:#FFFAF0;border-radius:6px;padding:0;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+  .file .top{display:flex;gap:10px;padding:12px 12px 10px;align-items:flex-start;cursor:pointer}
+  .file .ic{width:38px;height:46px;border-radius:3px;background:#F3F3F3;border:1px solid var(--line);
+     display:grid;place-items:center;font-size:10px;color:#B03A2E;font-weight:700;flex:none}
+  .file .nm{font-size:13.5px;line-height:1.4;color:#222}
+  .file .sz{font-size:11px;color:var(--muted);margin-top:3px}
+  .file .bar{padding:8px 12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .file .bar button{font:inherit;font-size:12.5px;padding:5px 12px;border-radius:3px;border:1px solid #D6D6D6;background:#FAFAFA;color:#333;cursor:pointer}
+  .file .bar button.primary{background:var(--green-d);border-color:var(--green-d);color:#fff}
+  .file .bar .hint{font-size:11px;color:var(--muted)}
+
+  .tips{margin:2px 0 14px;text-align:center}
+  .tips span{display:inline-block;background:#FFF7E6;border:1px solid #EBD9AE;color:#7A5A10;
+     font-size:12px;padding:5px 10px;border-radius:999px}
+
+  .ft{flex:none;border-top:1px solid var(--line);background:#FFFAF0;padding:9px 12px;display:flex;gap:9px;align-items:center}
+  .ft .plus{width:28px;height:28px;border-radius:50%;border:1.5px solid #7A7A7A;color:#7A7A7A;display:grid;place-items:center;font-size:18px}
+  .ft .inp{flex:1;height:34px;background:#FFFAF0;border-radius:4px;display:flex;align-items:center;padding:0 10px;color:#B5B5B5;font-size:13.5px}
+  .ft .emo{font-size:19px;color:#7A7A7A}
+
+  /* 打印 */
+  .print{position:fixed;inset:0;background:rgba(20,20,20,.55);display:none;place-items:center;z-index:20}
+  .print.on{display:grid}
+  .printer{width:320px;background:#FFFAF0;border-radius:8px;padding:22px;text-align:center;position:relative;overflow:hidden}
+  .printer .machine{width:150px;height:78px;margin:0 auto 6px;position:relative}
+  .printer .machine i{position:absolute;left:0;right:0;bottom:0;height:52px;background:#3A3A3A;border-radius:6px 6px 4px 4px}
+  .printer .machine i::before{content:"";position:absolute;left:16px;right:16px;top:12px;height:6px;background:#5A5A5A;border-radius:3px}
+  .printer .machine b{position:absolute;left:26px;right:26px;top:0;height:40px;background:#FFFAF0;border:1px solid #D8D8D8;
+     box-shadow:0 0 0 1px #eee inset;
+     animation:paper 1.6s ease-in-out forwards}
+  @keyframes paper{0%{transform:translateY(26px);opacity:0}40%{opacity:1}100%{transform:translateY(-6px)}}
+  .printer p{font-size:13px;color:#444;margin-top:8px}
+  .printer .pg{height:4px;background:#EEE;border-radius:2px;margin-top:14px;overflow:hidden}
+  .printer .pg i{display:block;height:100%;width:0;background:var(--green-d);animation:go 1.6s linear forwards}
+  @keyframes go{to{width:100%}}
+  .printer small{display:block;margin-top:10px;color:#999;font-size:11px}
+
+  /* 嵌入模式：放进 iframe 时去掉外框与灰底 */
+  body.embed{background:transparent;padding:0;display:block}
+  body.embed .phone{width:100%;height:100%;border-radius:10px;box-shadow:none;
+    border:1px solid var(--line);overflow:hidden}
+  body.embed .tips{display:none}
+  body.embed .phone .ft{display:none}
+
+  @media (max-width:520px){
+    body{padding:0}
+    .phone{width:100%;height:100vh;border-radius:0}
+  }
+
+  /* 被嵌入时完全展开 */
+  .ch2-embed,.ch2-embed body{height:auto !important}
+  .ch2-embed body{display:block !important;padding:0 !important}
+  .ch2-embed .phone{height:auto !important;width:min(720px,100%) !important;margin:0 auto}
+  .ch2-embed .body{min-height:0}
+  .ch2-embed .bub{max-width:420px}
+  .ch2-embed .body{overflow:visible;max-height:none}
+</style>
+<style>.ch2-embed .bub{max-width:calc(100% - 52px)}.file{max-width:100%}</style></head>
+<body>
+<div class="phone" id="phone">
+  <div class="hd">
+    <div class="back">‹</div>
+    <div class="who"><b>江南中 · 李主任</b><span>贵德东社区居委会</span></div>
+    <div class="more">···</div>
+  </div>
+
+  <div class="body" id="chat">
+    <div class="time">今天 10:36</div>
+  </div>
+
+  <div class="ft">
+    <div class="plus">＋</div>
+    <div class="inp">发消息…</div>
+    <div class="emo">☺</div>
+  </div>
+</div>
+
+<div class="print" id="printMask">
+  <div class="printer">
+    <div class="machine"><i></i><b></b></div>
+    <p id="printText">正在打印 1 / 1 页…</p>
+    <div class="pg"><i></i></div>
+    <small>模拟打印，不会真的出纸</small>
+  </div>
+</div>
+
+<script>
+(function(){
+  const chat = document.getElementById('chat');
+  const phone = document.getElementById('phone');
+  const mask  = document.getElementById('printMask');
+
+  if(window.self !== window.top || location.search.indexOf('embed=1') > -1) document.body.classList.add('embed');
+  requestAnimationFrame(()=> phone.classList.add('in'));
+
+  let t = 0;
+  const at = ms => new Promise(r => setTimeout(r, ms));
+
+  function row(who, html){
+    const me = who === 'me';
+    const el = document.createElement('div');
+    el.className = 'row' + (me ? ' me' : '');
+    el.innerHTML = `<div class="ava ${me?'me':'her'}">${me?'我':'李'}</div><div class="bub">${html}</div>`;
+    chat.appendChild(el);
+    chat.scrollTop = chat.scrollHeight;
+    return el;
+  }
+
+  async function play(){
+    parent.postMessage({type:"fanya:chat-playing",on:true},"*");
+    await at(400);
+    row('me', '李主任你好，我想帮奶奶申请贵德东社区长者饭堂的送餐。');
+    await at(900);
+    row('me', '她 81 岁，住复兴十巷 24 号 603，一个人住，腿脚不太好。');
+    await at(1100);
+    row('her', '好。阿婆户口喺边？<span class="cn">（阿婆户口在哪？）</span>');
+    await at(1000);
+    row('me', '海珠江南中，户籍和住址一样。');
+    await at(900);
+    row('her', '咁你填张表，我发你。<span class="cn">（那你填张表，我发你。）</span>');
+
+    await at(1400);
+    const file = document.createElement('div');
+    file.className = 'row';
+    file.innerHTML = `
+      <div class="ava her">李</div>
+      <div class="bub" style="padding:0;background:transparent;box-shadow:none">
+        <div class="file">
+          <div class="top">
+            <div class="ic">PDF</div>
+            <div>
+              <div class="nm">老年人助餐配餐服务申请表.pdf</div>
+              <div class="sz">1.2 MB</div>
+            </div>
+          </div>
+          <div class="bar">
+            <span class="hint">点右侧按钮，打印这张表</span>
+            <button class="primary" id="printBtn">打印</button>
+          </div>
+        </div>
+      </div>`;
+    chat.appendChild(file);
+    chat.scrollTop = chat.scrollHeight;
+
+    const tip = document.createElement('div');
+    tip.className = 'tips';
+    tip.innerHTML = '<span>点「打印」，接着填表 →</span>';
+    chat.appendChild(tip);
+    chat.scrollTop = chat.scrollHeight;
+
+    document.getElementById('printBtn').addEventListener('click', doPrint);
+    parent.postMessage({type:'fanya:chat-playing',on:false},'*');
+  }
+
+  function doPrint(){
+    mask.classList.add('on');
+    setTimeout(()=>{
+      document.getElementById('printText').textContent = '打印完成，正在交到桌上…';
+    }, 1500);
+    setTimeout(()=>{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({type:'ch2:print'}, '*');
+      }else{
+        location.href = 'form.html?print=1';
+      }
+    }, 2100);
+  }
+
+  /* 由父页面在滚动到该场景时通知播放；单独打开才立即播 */
+  var started = false;
+  function start(){
+    if(started) return;
+    started = true;
+    play();
+  }
+  window.addEventListener('message', function(e){
+    if(e.data && e.data.type === 'ch2:play') start();
+  });
+  if(window.parent === window){
+    start();
+  }else{
+    /* 父页面若一直没发指令（比如单独嵌在别处），8 秒后兜底 */
+    setTimeout(start, 25000);
+  }
+})();
+</script>
+
+<script>
+/* 向父页面报告自身高度，父页据此撑开 iframe，避免内部滚动 */
+(function(){
+  if(window.parent && window.parent !== window) document.documentElement.classList.add('ch2-embed');
+  var _ph=document.querySelector('.phone'); if(_ph) _ph.setAttribute('data-measure','');
+
+  /* 量内容本身的高度，不能量 document.scrollHeight：它会被 iframe 视口撑大，形成正反馈 */
+  function box(){
+    return document.querySelector('[data-measure]') ||
+           document.body;
+  }
+  var last = -1;
+  function report(){
+    var el = box();
+    if(!el) return;
+    var h = Math.ceil(el.getBoundingClientRect().height);
+    if(h < 60) return;                 // 还没渲染好
+    if(Math.abs(h - last) < 4) return; // 没变化就不发，避免抖动
+    last = h;
+    try{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({type:'ch2:height', h:h}, '*');
+      }
+    }catch(e){}
+  }
+  window.addEventListener('load', report);
+  window.addEventListener('resize', report);
+  setTimeout(report, 300);
+  setTimeout(report, 1000);
+  setTimeout(report, 2400);
+  if(window.ResizeObserver){
+    new ResizeObserver(function(){ report(); }).observe(box() || document.body);
+  }
+})();
+</script>
+
+<script src="../assets/fanya-figure.js"></script></body>
+</html>

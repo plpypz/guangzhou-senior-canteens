@@ -1,0 +1,181 @@
+/* 今天吃什么 · 取餐口
+   木色窗框、顶上的牌子、窗台和墙裙，都按页面已有的纸色、叶绿和赭石来画。
+   转盘留在窗口左边。餐盘从窗口里递出来。 */
+
+.board::before{content:none !important;display:none !important}
+.board{overflow:visible}
+
+.kitchen{
+  align-items:center;
+  grid-template-columns:minmax(300px,340px) minmax(340px,1fr);
+  gap:6px 22px;
+  max-width:980px;
+  padding:8px 2% 4px;
+}
+.order{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:transparent;
+  border:0;
+  padding:8px 6px;
+}
+.order p{max-width:18em;margin:0 auto 14px;font-size:14.5px;line-height:1.75}
+
+.order .ticket{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1px;
+  margin-top:16px;
+  padding:8px 16px 9px;
+  background:#fff9ec;
+  border:1px dashed #e0cfae;
+  border-radius:3px 12px 10px 4px;
+  box-shadow:2px 3px 0 rgba(138,121,82,.1);
+  transform:rotate(-1.2deg);
+}
+.order .ticket #chosen{font-weight:650;font-size:14px;letter-spacing:.02em}
+.order .ticket .price{font-size:13px;color:#994b32}
+.order .ticket .price strong{font-size:30px;line-height:1}
+
+.counter{
+  position:relative;
+  width:min(100%,456px);
+  margin-inline:auto;
+  padding:0 0 8px;
+  background:transparent;
+  border:0;
+}
+.counter::before{
+  content:"赤岗街";
+  position:absolute;
+  z-index:5;
+  left:50%;
+  top:0;
+  transform:translateX(-50%);
+  width:196px;
+  box-sizing:border-box;
+  padding:9px 8px 42px;
+  text-align:center;
+  font:600 13px/1 var(--serif);
+  letter-spacing:.46em;
+  text-indent:.46em;
+  color:#3f5c47;
+  background:
+    linear-gradient(#3f5c47,#3f5c47) center 25px / 28px 1.5px no-repeat,
+    linear-gradient(#fffdf8,#f6efe0);
+  border:1.5px solid #e3d2b0;
+  border-radius:3px;
+  box-shadow:0 10px 16px -12px rgba(70,48,20,.55), 2px 3px 0 rgba(138,121,82,.1);
+}
+.counter::after{
+  content:"取餐口";
+  position:absolute;
+  z-index:6;
+  left:50%;
+  top:32px;
+  transform:translateX(-50%);
+  width:196px;
+  text-align:center;
+  font:600 31px/1 var(--serif);
+  letter-spacing:.26em;
+  text-indent:.26em;
+  color:#24362c;
+  pointer-events:none;
+}
+
+.counter .pass{
+  position:relative;
+  display:block;
+  min-height:0;
+  width:100%;
+  margin:54px auto 0;
+  padding:8px 14px 14px;
+  border:14px solid transparent;
+  border-bottom-width:22px;
+  border-radius:8px 8px 5px 5px;
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.22), transparent 32%) padding-box,
+    radial-gradient(78% 72% at 50% 58%, #f3e4c6 0%, #e2c79a 38%, #c49a68 100%) padding-box,
+    linear-gradient(180deg, #f3ddb6 0%, #e2c08a 22%, #d2ae72 58%, #b98a52 100%) border-box;
+  box-shadow:
+    inset 0 0 0 3px #f6e7c8,
+    inset 0 0 0 6px #8d6436,
+    inset 0 0 36px rgba(92,58,22,.22),
+    0 16px 22px -16px rgba(60,40,16,.65);
+}
+.counter .pass::before{
+  content:"";
+  position:absolute;
+  z-index:3;
+  left:0;
+  top:22%;
+  width:9px;
+  height:26px;
+  border-radius:1px;
+  background:linear-gradient(90deg,#f0ddb4,#a87844 55%,#7a542c);
+  transform:translateX(-100%);
+  box-shadow:0 78px 0 #a87844;
+  pointer-events:none;
+}
+.counter .pass::after{
+  content:"";
+  position:absolute;
+  left:-14px;
+  right:-14px;
+  top:calc(100% + 22px);
+  height:38px;
+  pointer-events:none;
+  background:
+    linear-gradient(#c4965c,#c4965c) left / 14px 100% no-repeat,
+    linear-gradient(#c4965c,#c4965c) right / 14px 100% no-repeat,
+    linear-gradient(#ead6b0,#ead6b0) 0 0 / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg,#dce6d8 0 32px,#c9d6c6 32px 34px);
+}
+
+.counter .chef{
+  top:4px;
+  left:auto;
+  right:16px;
+  width:102px;
+  transform:none;
+  z-index:1;
+}
+.counter:is([data-phase=ordered],[data-phase=spinning],[data-phase=cooking]) .chef{
+  top:16%;
+  right:auto;
+  left:50%;
+  width:132px;
+  transform:translateX(-50%);
+}
+.counter .platter{
+  position:relative;
+  z-index:2;
+  width:min(100%,324px);
+  margin:70px auto 2px;
+  box-shadow:inset 0 2px 2px #fff, 0 3px 1px #929387, 0 12px 14px -8px rgba(70,46,18,.4);
+}
+.counter .artnote{margin:48px 0 0;text-align:center}
+
+.counter[data-phase="spinning"] .platter{
+  opacity:.38;
+  filter:blur(1.2px);
+  transform:translateY(-26px) scale(.84);
+}
+@keyframes serve-tray{
+  from{opacity:0;transform:translateY(-34px) scale(.8)}
+  to{opacity:1;transform:none}
+}
+
+@media(max-width:720px){
+  .kitchen{display:block;padding:4px 4% 0}
+  .counter{margin-top:20px}
+  .order .dials{flex-direction:row;justify-content:center}
+  .counter .platter{width:min(100%,290px);margin-top:62px}
+  .counter::after{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){
+  .counter .platter{transition:none}
+}
